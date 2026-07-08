@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>系统可靠性对比 · 附加通路 vs 附加元件</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #d1d5db;
+            --blue: #2563eb;
+            --curve-blue: #3B7DD8;
+            --curve-red: #D94A3A;
+            --orange: #f59e0b;
+            --green: #16a34a;
+            --red: #dc2626;
+            --purple: #7c3aed;
+            --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+            --radius: 16px;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ========== Header ========== */
+        header {
+            padding: 22px 28px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: white;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+        header p {
+            margin: 0;
+            opacity: 0.92;
+            font-size: 16px;
+            max-width: 720px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        /* ========== Main ========== */
+        main {
+            flex: 1;
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            max-width: 1050px;
+            width: 100%;
+        }
+
+        /* ========== 图表卡片 ========== */
+        .chart-card .section-title {
+            font-size: 17px;
+            margin: 0 0 10px;
+            border-left: 5px solid #7c3aed;
+            padding-left: 10px;
+            text-align: left;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: 0.02em;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            aspect-ratio: 750 / 470;
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0 auto;
+            cursor: crosshair;
+            touch-action: none;
+            -webkit-user-select: none;
+            user-select: none;
+        }
+        .canvas-wrap canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+        }
+
+        /* 图例 */
+        .legend-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 10px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .legend-row .leg-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0, 0, 0, 0.15);
+        }
+        .legend-dot.blue {
+            background: var(--curve-blue);
+        }
+        .legend-dot.red {
+            background: var(--curve-red);
+        }
+        .legend-dot.fill {
+            background: rgba(124, 58, 237, 0.22);
+            border: 1px dashed rgba(124, 58, 237, 0.5);
+        }
+
+        /* 控制区 */
+        .controls-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            padding: 12px 16px;
+            background: #fafbfc;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            justify-content: center;
+        }
+        .controls-row .ctrl-label {
+            font-weight: 700;
+            font-size: 13px;
+            color: #374151;
+            white-space: nowrap;
+            letter-spacing: 0.02em;
+        }
+        .n-display {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #ede9fe;
+            font-weight: 700;
+            font-size: 1rem;
+            color: #7c3aed;
+            letter-spacing: 0.02em;
+            flex-shrink: 0;
+            transition: all 0.25s;
+        }
+        .controls-row input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            outline: none;
+            cursor: pointer;
+            width: 130px;
+            flex-shrink: 0;
+            transition: background 0.2s;
+        }
+        .controls-row input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--purple);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+            transition: all 0.2s;
+            cursor: grab;
+        }
+        .controls-row input[type="range"]::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            box-shadow: 0 0 0 10px rgba(124, 58, 237, 0.14);
+            transform: scale(1.06);
+        }
+        .controls-row input[type="range"]::-moz-range-thumb {
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: var(--purple);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.16);
+        }
+        .controls-row input[type="range"]:focus-visible {
+            outline: 2px solid var(--purple);
+            outline-offset: 5px;
+        }
+
+        .btn-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+            margin-top: 4px;
+        }
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            transition: all 0.2s;
+            letter-spacing: 0.02em;
+        }
+        .btn.green {
+            background: var(--green);
+            color: white;
+        }
+        .btn.green:hover {
+            background: #15803d;
+            transform: translateY(-1px);
+            box-shadow: 0 3px 10px rgba(22, 163, 74, 0.25);
+        }
+        .btn.secondary {
+            background: #e5e7eb;
+            color: #374151;
+        }
+        .btn.secondary:hover {
+            background: #d1d5db;
+        }
+
+        /* 实时信息条 */
+        .info-strip {
+            margin-top: 10px;
+            padding: 10px 16px;
+            background: #f9fafb;
+            border-radius: 8px;
+            font-size: 13px;
+            color: var(--muted);
+            text-align: center;
+            letter-spacing: 0.02em;
+            line-height: 1.6;
+            border: 1px solid #e5e7eb;
+            transition: all 0.3s;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .info-strip .highlight {
+            font-weight: 700;
+            color: var(--text);
+            font-variant-numeric: tabular-nums;
+            font-family: 'SF Mono', 'JetBrains Mono', 'Consolas', 'Menlo', monospace;
+        }
+        .info-strip .tag-improve {
+            font-size: 0.75rem;
+            font-weight: 600;
+            color: #3a7d44;
+            background: #eaf5eb;
+            padding: 3px 9px;
+            border-radius: 12px;
+            white-space: nowrap;
+            letter-spacing: 0.03em;
+            margin-left: 4px;
+        }
+
+        /* ========== 公式卡片 ========== */
+        .formula-card .section-title {
+            font-size: 17px;
+            margin: 0 0 12px;
+            border-left: 5px solid #7c3aed;
+            padding-left: 10px;
+            text-align: left;
+            font-weight: 700;
+            color: #1f2937;
+            letter-spacing: 0.02em;
+        }
+        .formula-items {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+        .formula-row-item {
+            background: #f5f3ff;
+            border-radius: 10px;
+            padding: 12px 16px;
+            border-left: 5px solid #7c3aed;
+            text-align: left;
+            font-family: "Cambria Math", "Microsoft YaHei", serif;
+            font-size: 15px;
+            line-height: 1.7;
+            color: #1f2937;
+            transition: all 0.35s;
+        }
+        .formula-row-item .formula-label {
+            font-weight: 800;
+            font-size: 16px;
+            color: #7c3aed;
+            margin-right: 6px;
+        }
+        .formula-row-item .formula-eq {
+            color: #4a2080;
+            font-weight: 600;
+            letter-spacing: 0.03em;
+        }
+        .formula-row-item.system1 {
+            border-left-color: var(--curve-blue);
+            background: #eef4fc;
+        }
+        .formula-row-item.system1 .formula-label {
+            color: #235da0;
+        }
+        .formula-row-item.system1 .formula-eq {
+            color: #1a4a7a;
+        }
+        .formula-row-item.system2 {
+            border-left-color: var(--curve-red);
+            background: #fdf0ee;
+        }
+        .formula-row-item.system2 .formula-label {
+            color: #a83a2c;
+        }
+        .formula-row-item.system2 .formula-eq {
+            color: #7a2a1f;
+        }
+
+        .explain-text {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            text-align: center;
+            margin-top: 8px;
+        }
+
+        /* ========== Tooltip ========== */
+        .tooltip-overlay {
+            position: absolute;
+            pointer-events: none;
+            background: rgba(30, 28, 26, 0.93);
+            color: #fff;
+            padding: 9px 14px;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            line-height: 1.55;
+            letter-spacing: 0.02em;
+            white-space: nowrap;
+            opacity: 0;
+            transform: translate(-50%, -115%);
+            transition: opacity 0.12s ease;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+            z-index: 10;
+            backdrop-filter: blur(4px);
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+        }
+        .tooltip-overlay.visible {
+            opacity: 1;
+        }
+        .tooltip-overlay .tt-row {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .tooltip-overlay .tt-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 2px;
+            flex-shrink: 0;
+        }
+        .tooltip-overlay .tt-dot.blue {
+            background: #7AADF0;
+        }
+        .tooltip-overlay .tt-dot.red {
+            background: #E88578;
+        }
+        .tooltip-overlay .tt-val {
+            font-weight: 600;
+            font-variant-numeric: tabular-nums;
+            font-family: 'SF Mono', 'JetBrains Mono', 'Consolas', 'Menlo', monospace;
+            letter-spacing: 0.03em;
+        }
+        .tooltip-overlay .tt-label {
+            color: #ccc;
+            font-size: 0.72rem;
+        }
+
+        /* ========== 响应式 ========== */
+        @media (max-width: 820px) {
+            .canvas-wrap {
+                max-width: 500px;
+                aspect-ratio: 750 / 470;
+            }
+            header h1 {
+                font-size: 22px;
+            }
+            header p {
+                font-size: 14px;
+            }
+            .formula-row-item {
+                font-size: 13px;
+                padding: 10px 12px;
+            }
+            .formula-row-item .formula-label {
+                font-size: 14px;
+            }
+            .controls-row input[type="range"] {
+                width: 90px;
+            }
+            .tooltip-overlay {
+                font-size: 0.7rem;
+                padding: 7px 10px;
+            }
+        }
+        @media (max-width: 480px) {
+            .canvas-wrap {
+                max-width: 340px;
+                aspect-ratio: 750 / 470;
+            }
+            header h1 {
+                font-size: 19px;
+            }
+            header p {
+                font-size: 12px;
+            }
+            .btn {
+                padding: 8px 10px;
+                font-size: 11px;
+            }
+            .formula-row-item {
+                font-size: 12px;
+                padding: 8px 10px;
+            }
+            .formula-row-item .formula-label {
+                font-size: 13px;
+            }
+            .controls-row {
+                gap: 6px;
+                padding: 8px 10px;
+            }
+            .controls-row input[type="range"] {
+                width: 70px;
+            }
+            .info-strip {
+                font-size: 11px;
+                padding: 8px 10px;
+            }
+            .tooltip-overlay {
+                font-size: 0.65rem;
+                padding: 5px 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>系统可靠性对比分析</h1>
+        <p>附加通路系统 vs 附加元件系统 · 交互式可视化 · 从例题到直观理解</p>
+    </header>
+    <main>
+        <!-- 图表卡片 -->
+        <div class="card chart-card">
+            <div class="section-title">📐 可靠性曲线对比 · R(p) = f(p, n)</div>
+            <div class="canvas-wrap" id="chartWrapper">
+                <canvas id="mainCanvas" aria-label="系统可靠性对比曲线图"></canvas>
+                <div class="tooltip-overlay" id="tooltip">
+                    <div class="tt-row">
+                        <span class="tt-dot blue"></span>
+                        <span class="tt-label">系统1</span>
+                        <span class="tt-val" id="ttVal1">—</span>
+                    </div>
+                    <div class="tt-row">
+                        <span class="tt-dot red"></span>
+                        <span class="tt-label">系统2</span>
+                        <span class="tt-val" id="ttVal2">—</span>
+                    </div>
+                    <div class="tt-row" style="margin-top:2px;">
+                        <span style="font-size:0.68rem;color:#bbb;">p = <span id="ttP" style="color:#ddd;font-weight:600;">—</span></span>
+                    </div>
+                </div>
+            </div>
+            <!-- 图例 -->
+            <div class="legend-row">
+                <span class="leg-item"><span class="legend-dot blue"></span> 系统1 · 附加通路</span>
+                <span class="leg-item"><span class="legend-dot red"></span> 系统2 · 附加元件</span>
+                <span class="leg-item"><span class="legend-dot fill"></span> 系统2优势区域</span>
+            </div>
+            <!-- 控制区 -->
+            <div class="controls-row">
+                <span class="ctrl-label">元件数量参数</span>
+                <span class="n-display" id="nDisplay">4</span>
+                <input type="range" id="nSlider" min="1" max="12" value="4" step="1" aria-label="调整元件数量参数 n" />
+                <span style="font-size:0.78rem;color:#999;white-space:nowrap;">n = 1…12</span>
+            </div>
+            <div class="btn-row">
+                <button class="btn green" id="btnAnimate">▶ 自动演示</button>
+                <button class="btn secondary" id="btnReset">↺ 重置默认</button>
+            </div>
+            <!-- 实时信息条 -->
+            <div class="info-strip" id="infoStrip">
+                💡 将鼠标移到曲线上方查看具体数值对比
+                <span style="font-size:0.7rem;color:#aaa;margin-left:4px;">（当 n&gt;1 时，系统2曲线始终在系统1上方）</span>
+            </div>
+        </div>
+
+        <!-- 公式卡片 -->
+        <div class="card formula-card">
+            <div class="section-title">📝 可靠性公式 · 两个系统的数学表达</div>
+            <div class="formula-items">
+                <div class="formula-row-item system1" id="formulaRow1">
+                    <span class="formula-label">系统1（附加通路）</span>
+                    <span class="formula-eq">R₁ = pⁿ(2 − pⁿ) = 2pⁿ − p²ⁿ</span>
+                </div>
+                <div class="formula-row-item system2" id="formulaRow2">
+                    <span class="formula-label">系统2（附加元件）</span>
+                    <span class="formula-eq">R₂ = [p(2−p)]ⁿ = pⁿ(2−p)ⁿ</span>
+                </div>
+            </div>
+            <p class="explain-text">
+                💡 <strong>核心结论：</strong>当 <strong>n &gt; 1</strong> 时，<strong>2−pⁿ &lt; (2−p)ⁿ</strong>，因此 <strong>R₂ &gt; R₁</strong>，即<strong>附加元件系统</strong>的可靠性始终更高。
+                当 <strong>n = 1</strong> 时，两条曲线完全重合，两者等价。拖动滑块或悬停曲线，直观感受参数 n 对系统可靠性的影响。
+            </p>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            // ============ DOM 元素 ============
+            const canvas = document.getElementById('mainCanvas');
+            const ctx = canvas.getContext('2d');
+            const chartWrapper = document.getElementById('chartWrapper');
+            const tooltipEl = document.getElementById('tooltip');
+            const ttVal1 = document.getElementById('ttVal1');
+            const ttVal2 = document.getElementById('ttVal2');
+            const ttP = document.getElementById('ttP');
+            const nDisplay = document.getElementById('nDisplay');
+            const nSlider = document.getElementById('nSlider');
+            const infoStrip = document.getElementById('infoStrip');
+            const btnAnimate = document.getElementById('btnAnimate');
+            const btnReset = document.getElementById('btnReset');
+            const formulaRow1 = document.getElementById('formulaRow1');
+            const formulaRow2 = document.getElementById('formulaRow2');
+
+            // ============ 逻辑尺寸 ============
+            const LOGICAL_W = 750;
+            const LOGICAL_H = 470;
+            const MARGIN = { top: 35, right: 35, bottom: 55, left: 62 };
+            const PLOT_W = LOGICAL_W - MARGIN.left - MARGIN.right;
+            const PLOT_H = LOGICAL_H - MARGIN.top - MARGIN.bottom;
+
+            // ============ 状态 ============
+            let n = parseInt(nSlider.value) || 4;
+            let hoverP = null;
+            let isAnimating = false;
+            let animTimer = null;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            // ============ 初始化Canvas尺寸 ============
+            function resizeCanvas() {
+                const rect = chartWrapper.getBoundingClientRect();
+                const cssW = rect.width;
+                const cssH = rect.height;
+                const pxW = Math.round(cssW * dpr);
+                const pxH = Math.round(cssH * dpr);
+                if (canvas.width !== pxW || canvas.height !== pxH) {
+                    canvas.width = pxW;
+                    canvas.height = pxH;
+                }
+                return { cssW, cssH, scale: cssW / LOGICAL_W };
+            }
+
+            function getScale() {
+                const rect = chartWrapper.getBoundingClientRect();
+                return rect.width / LOGICAL_W;
+            }
+
+            // ============ 坐标转换 ============
+            function pToX(p) {
+                return MARGIN.left + p * PLOT_W;
+            }
+
+            function rToY(R) {
+                return MARGIN.top + (1 - R) * PLOT_H;
+            }
+
+            function canvasToMath(canvasX, canvasY) {
+                const p = (canvasX - MARGIN.left) / PLOT_W;
+                const R = 1 - (canvasY - MARGIN.top) / PLOT_H;
+                return { p: Math.max(0, Math.min(1, p)), R: Math.max(0, Math.min(1, R)) };
+            }
+
+            function getCanvasCoordsFromEvent(e) {
+                const rect = chartWrapper.getBoundingClientRect();
+                const scaleX = LOGICAL_W / rect.width;
+                const scaleY = LOGICAL_H / rect.height;
+                const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+                const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+                const canvasX = (clientX - rect.left) * scaleX;
+                const canvasY = (clientY - rect.top) * scaleY;
+                return { canvasX, canvasY };
+            }
+
+            // ============ 可靠性计算 ============
+            function reliability1(p, nVal) {
+                const pn = Math.pow(p, nVal);
+                return pn * (2 - pn);
+            }
+
+            function reliability2(p, nVal) {
+                return Math.pow(p * (2 - p), nVal);
+            }
+
+            // ============ 绘制图表 ============
+            function drawChart(highlightP = null) {
+                const { scale } = resizeCanvas();
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+                ctx.scale(dpr * scale, dpr * scale);
+
+                // 绘图区背景
+                ctx.fillStyle = '#fdfdfc';
+                ctx.fillRect(MARGIN.left, MARGIN.top, PLOT_W, PLOT_H);
+
+                // 网格线（粗）
+                ctx.strokeStyle = '#e8e4df';
+                ctx.lineWidth = 0.8;
+                for (let i = 0; i <= 5; i++) {
+                    const p = i / 5;
+                    const x = pToX(p);
+                    ctx.beginPath();
+                    ctx.moveTo(x, MARGIN.top);
+                    ctx.lineTo(x, MARGIN.top + PLOT_H);
+                    ctx.stroke();
+
+                    const y = rToY(p);
+                    ctx.beginPath();
+                    ctx.moveTo(MARGIN.left, y);
+                    ctx.lineTo(MARGIN.left + PLOT_W, y);
+                    ctx.stroke();
+                }
+
+                // 网格线（细）
+                ctx.strokeStyle = '#f2efeb';
+                ctx.lineWidth = 0.4;
+                for (let i = 1; i <= 9; i++) {
+                    if (i % 2 === 0) continue;
+                    const p = i / 10;
+                    const x = pToX(p);
+                    ctx.beginPath();
+                    ctx.moveTo(x, MARGIN.top);
+                    ctx.lineTo(x, MARGIN.top + PLOT_H);
+                    ctx.stroke();
+
+                    const y = rToY(p);
+                    ctx.beginPath();
+                    ctx.moveTo(MARGIN.left, y);
+                    ctx.lineTo(MARGIN.left + PLOT_W, y);
+                    ctx.stroke();
+                }
+
+                // 坐标轴
+                ctx.strokeStyle = '#c5c0b8';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(MARGIN.left, MARGIN.top);
+                ctx.lineTo(MARGIN.left, MARGIN.top + PLOT_H);
+                ctx.lineTo(MARGIN.left + PLOT_W, MARGIN.top + PLOT_H);
+                ctx.stroke();
+
+                // 轴箭头
+                ctx.fillStyle = '#c5c0b8';
+                ctx.beginPath();
+                ctx.moveTo(MARGIN.left, MARGIN.top - 7);
+                ctx.lineTo(MARGIN.left - 5, MARGIN.top + 2);
+                ctx.lineTo(MARGIN.left + 5, MARGIN.top + 2);
+                ctx.closePath();
+                ctx.fill();
+                ctx.beginPath();
+                ctx.moveTo(MARGIN.left + PLOT_W + 7, MARGIN.top + PLOT_H);
+                ctx.lineTo(MARGIN.left + PLOT_W - 2, MARGIN.top + PLOT_H - 5);
+                ctx.lineTo(MARGIN.left + PLOT_W - 2, MARGIN.top + PLOT_H + 5);
+                ctx.closePath();
+                ctx.fill();
+
+                // 刻度标签
+                ctx.fillStyle = '#7a756f';
+                ctx.font = '12px "Microsoft YaHei", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                for (let i = 0; i <= 5; i++) {
+                    const p = i / 5;
+                    const x = pToX(p);
+                    const y = MARGIN.top + PLOT_H + 18;
+                    ctx.fillText(p.toFixed(1), x, y);
+
+                    const yR = rToY(p);
+                    ctx.textAlign = 'right';
+                    ctx.fillText(p.toFixed(1), MARGIN.left - 10, yR + 4);
+                }
+                ctx.textAlign = 'center';
+
+                // 轴标签
+                ctx.fillStyle = '#3a3632';
+                ctx.font = '600 13px "Microsoft YaHei", Arial, sans-serif';
+                ctx.fillText('元件可靠性 p', MARGIN.left + PLOT_W / 2, MARGIN.top + PLOT_H + 40);
+
+                ctx.save();
+                ctx.translate(16, MARGIN.top + PLOT_H / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillText('系统可靠性 R', 0, 0);
+                ctx.restore();
+
+                const numSamples = 300;
+                const nVal = n;
+
+                // ---- 填充两条曲线之间的区域（系统2优势区域） ----
+                ctx.beginPath();
+                let firstPoint = true;
+                for (let i = 0; i <= numSamples; i++) {
+                    const p = i / numSamples;
+                    const R2 = reliability2(p, nVal);
+                    const { x, y } = { x: pToX(p), y: rToY(R2) };
+                    if (firstPoint) { ctx.moveTo(x, y);
+                        firstPoint = false; } else ctx.lineTo(x, y);
+                }
+                for (let i = numSamples; i >= 0; i--) {
+                    const p = i / numSamples;
+                    const R1 = reliability1(p, nVal);
+                    const { x, y } = { x: pToX(p), y: rToY(R1) };
+                    ctx.lineTo(x, y);
+                }
+                ctx.closePath();
+                ctx.fillStyle = 'rgba(124,58,237,0.15)';
+                ctx.fill();
+
+                // ---- 系统1曲线（附加通路·蓝色） ----
+                ctx.beginPath();
+                ctx.strokeStyle = '#3B7DD8';
+                ctx.lineWidth = 2.8;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                firstPoint = true;
+                for (let i = 0; i <= numSamples; i++) {
+                    const p = i / numSamples;
+                    const R1 = reliability1(p, nVal);
+                    const { x, y } = { x: pToX(p), y: rToY(R1) };
+                    if (firstPoint) { ctx.moveTo(x, y);
+                        firstPoint = false; } else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // ---- 系统2曲线（附加元件·红色） ----
+                ctx.beginPath();
+                ctx.strokeStyle = '#D94A3A';
+                ctx.lineWidth = 2.8;
+                ctx.lineJoin = 'round';
+                ctx.lineCap = 'round';
+                firstPoint = true;
+                for (let i = 0; i <= numSamples; i++) {
+                    const p = i / numSamples;
+                    const R2 = reliability2(p, nVal);
+                    const { x, y } = { x: pToX(p), y: rToY(R2) };
+                    if (firstPoint) { ctx.moveTo(x, y);
+                        firstPoint = false; } else ctx.lineTo(x, y);
+                }
+                ctx.stroke();
+
+                // ---- 高亮指示线（hover） ----
+                if (highlightP !== null && highlightP >= 0 && highlightP <= 1) {
+                    const hx = pToX(highlightP);
+                    const R1h = reliability1(highlightP, nVal);
+                    const R2h = reliability2(highlightP, nVal);
+                    const hy1 = rToY(R1h);
+                    const hy2 = rToY(R2h);
+
+                    // 垂直虚线
+                    ctx.setLineDash([5, 4]);
+                    ctx.strokeStyle = 'rgba(60,50,40,0.45)';
+                    ctx.lineWidth = 1.2;
+                    ctx.beginPath();
+                    ctx.moveTo(hx, MARGIN.top);
+                    ctx.lineTo(hx, MARGIN.top + PLOT_H);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+
+                    // 系统1交点
+                    ctx.fillStyle = '#3B7DD8';
+                    ctx.beginPath();
+                    ctx.arc(hx, hy1, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(hx, hy1, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+
+                    // 系统2交点
+                    ctx.fillStyle = '#D94A3A';
+                    ctx.beginPath();
+                    ctx.arc(hx, hy2, 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.strokeStyle = '#fff';
+                    ctx.lineWidth = 2.5;
+                    ctx.stroke();
+                    ctx.fillStyle = '#fff';
+                    ctx.beginPath();
+                    ctx.arc(hx, hy2, 2.5, 0, Math.PI * 2);
+                    ctx.fill();
+                }
+
+                // ---- 图例 ----
+                const legendX = MARGIN.left + 14;
+                const legendY = MARGIN.top + 16;
+                const legendW = 175;
+                const legendH = 52;
+
+                ctx.fillStyle = 'rgba(255,255,255,0.85)';
+                ctx.strokeStyle = 'rgba(0,0,0,0.08)';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                roundRect(ctx, legendX, legendY, legendW, legendH, 8);
+                ctx.fill();
+                ctx.stroke();
+
+                // 系统1图例
+                const lx1 = legendX + 12;
+                const ly1 = legendY + 16;
+                ctx.strokeStyle = '#3B7DD8';
+                ctx.lineWidth = 3;
+                ctx.lineCap = 'round';
+                ctx.beginPath();
+                ctx.moveTo(lx1, ly1);
+                ctx.lineTo(lx1 + 22, ly1);
+                ctx.stroke();
+                ctx.fillStyle = '#3B7DD8';
+                ctx.beginPath();
+                ctx.arc(lx1 + 11, ly1, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#1f2937';
+                ctx.font = '12px "Microsoft YaHei", Arial, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.fillText('系统1 附加通路', lx1 + 28, ly1 + 4.5);
+
+                // 系统2图例
+                const ly2 = legendY + 34;
+                ctx.strokeStyle = '#D94A3A';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(lx1, ly2);
+                ctx.lineTo(lx1 + 22, ly2);
+                ctx.stroke();
+                ctx.fillStyle = '#D94A3A';
+                ctx.beginPath();
+                ctx.arc(lx1 + 11, ly2, 4.5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillStyle = '#1f2937';
+                ctx.fillText('系统2 附加元件', lx1 + 28, ly2 + 4.5);
+
+                // 标注
+                if (n > 1) {
+                    const annotP = 0.58;
+                    const annotR1 = reliability1(annotP, nVal);
+                    const annotR2 = reliability2(annotP, nVal);
+                    const annotMidR = (annotR1 + annotR2) / 2;
+                    const ax = pToX(annotP);
+                    const ay = rToY(annotMidR);
+
+                    ctx.fillStyle = 'rgba(124,58,237,0.85)';
+                    ctx.font = 'italic 11px "Cambria Math", "Microsoft YaHei", serif';
+                    ctx.textAlign = 'left';
+                    const diffPct = ((annotR2 - annotR1) / Math.max(annotR1, 0.001) * 100).toFixed(0);
+                    if (parseInt(diffPct) > 0.5) {
+                        ctx.fillText('↑ 系统2更优', ax + 8, ay - 2);
+                    }
+                }
+
+                ctx.textAlign = 'center';
+
+                // 更新公式卡片中的n值高亮
+                updateFormulaHighlight();
+            }
+
+            function roundRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            function updateFormulaHighlight() {
+                const nVal = n;
+                formulaRow1.querySelector('.formula-eq').innerHTML =
+                    `R₁ = p<sup>${nVal}</sup>(2 − p<sup>${nVal}</sup>) = 2p<sup>${nVal}</sup> − p<sup>${2*nVal}</sup>`;
+                formulaRow2.querySelector('.formula-eq').innerHTML =
+                    `R₂ = [p(2−p)]<sup>${nVal}</sup> = p<sup>${nVal}</sup>(2−p)<sup>${nVal}</sup>`;
+            }
+
+            // ============ Tooltip ============
+            function updateTooltip(p) {
+                if (p === null || p < 0 || p > 1) {
+                    tooltipEl.classList.remove('visible');
+                    hoverP = null;
+                    return;
+                }
+                hoverP = p;
+                const R1 = reliability1(p, n);
+                const R2 = reliability2(p, n);
+                ttVal1.textContent = R1.toFixed(5);
+                ttVal2.textContent = R2.toFixed(5);
+                ttP.textContent = p.toFixed(4);
+
+                const cx = pToX(p);
+                const cy = rToY(Math.max(R1, R2));
+                const fracX = cx / LOGICAL_W;
+                const fracY = cy / LOGICAL_H;
+
+                tooltipEl.style.left = (fracX * 100) + '%';
+                tooltipEl.style.top = (fracY * 100) + '%';
+                tooltipEl.classList.add('visible');
+
+                const diff = R2 - R1;
+                const diffPct = R1 > 0.0001 ? (diff / R1 * 100) : (diff > 0.0001 ? 999 : 0);
+                if (diff > 0.00005 && n > 1) {
+                    infoStrip.innerHTML = `
+                📍 <span style="font-weight:600;">p = ${p.toFixed(3)}</span> 时，
+                系统1可靠性 <span class="highlight">${R1.toFixed(4)}</span>，
+                系统2可靠性 <span class="highlight">${R2.toFixed(4)}</span>
+                <span class="tag-improve">系统2高出 ${diffPct.toFixed(1)}%</span>
+              `;
+                } else if (n === 1) {
+                    infoStrip.innerHTML = `
+                📍 <span style="font-weight:600;">p = ${p.toFixed(3)}</span> 时，
+                两系统可靠性相等：<span class="highlight">${R1.toFixed(4)}</span>
+                <span style="font-size:0.7rem;color:#999;">（n=1时两者等价）</span>
+              `;
+                } else {
+                    infoStrip.innerHTML = `
+                📍 <span style="font-weight:600;">p = ${p.toFixed(3)}</span> 时，
+                系统1可靠性 <span class="highlight">${R1.toFixed(5)}</span>，
+                系统2可靠性 <span class="highlight">${R2.toFixed(5)}</span>
+              `;
+                }
+            }
+
+            function hideTooltip() {
+                tooltipEl.classList.remove('visible');
+                hoverP = null;
+                updateDefaultInfoStrip();
+            }
+
+            function updateDefaultInfoStrip() {
+                if (n > 1) {
+                    infoStrip.innerHTML =
+                        '💡 将鼠标移到曲线上方查看具体数值对比  <span style="font-size:0.7rem;color:#aaa;">（当 n&gt;1 时，系统2曲线始终在系统1上方）</span>';
+                } else {
+                    infoStrip.innerHTML =
+                        '💡 将鼠标移到曲线上方查看具体数值  <span style="font-size:0.7rem;color:#aaa;">（n=1时两条曲线完全重合）</span>';
+                }
+            }
+
+            // ============ 事件处理 ============
+            function handlePointerMove(e) {
+                const { canvasX, canvasY } = getCanvasCoordsFromEvent(e);
+                if (canvasX >= MARGIN.left - 5 && canvasX <= MARGIN.left + PLOT_W + 5 &&
+                    canvasY >= MARGIN.top - 5 && canvasY <= MARGIN.top + PLOT_H + 5) {
+                    const { p } = canvasToMath(canvasX, canvasY);
+                    updateTooltip(Math.max(0, Math.min(1, p)));
+                } else {
+                    hideTooltip();
+                }
+            }
+
+            function handlePointerLeave() {
+                hideTooltip();
+            }
+
+            function handlePointerEnter(e) {
+                const { canvasX, canvasY } = getCanvasCoordsFromEvent(e);
+                if (canvasX >= MARGIN.left - 5 && canvasX <= MARGIN.left + PLOT_W + 5 &&
+                    canvasY >= MARGIN.top - 5 && canvasY <= MARGIN.top + PLOT_H + 5) {
+                    const { p } = canvasToMath(canvasX, canvasY);
+                    updateTooltip(Math.max(0, Math.min(1, p)));
+                }
+            }
+
+            canvas.addEventListener('mousemove', handlePointerMove, { passive: true });
+            canvas.addEventListener('mouseleave', handlePointerLeave);
+            canvas.addEventListener('mouseenter', handlePointerEnter);
+
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                handlePointerEnter(e);
+            }, { passive: false });
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                handlePointerMove(e);
+            }, { passive: false });
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                hideTooltip();
+            }, { passive: false });
+            canvas.addEventListener('touchcancel', handlePointerLeave);
+
+            // ============ 滑块 ============
+            nSlider.addEventListener('input', () => {
+                n = parseInt(nSlider.value);
+                nDisplay.textContent = n;
+                hoverP = null;
+                tooltipEl.classList.remove('visible');
+                updateDefaultInfoStrip();
+                updateFormulaHighlight();
+                drawChart(null);
+            });
+
+            // 键盘导航
+            nSlider.addEventListener('keydown', (e) => {
+                if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                    e.preventDefault();
+                    const newVal = Math.max(1, n - 1);
+                    nSlider.value = newVal;
+                    n = newVal;
+                    nDisplay.textContent = n;
+                    hoverP = null;
+                    tooltipEl.classList.remove('visible');
+                    updateDefaultInfoStrip();
+                    updateFormulaHighlight();
+                    drawChart(null);
+                } else if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                    e.preventDefault();
+                    const newVal = Math.min(12, n + 1);
+                    nSlider.value = newVal;
+                    n = newVal;
+                    nDisplay.textContent = n;
+                    hoverP = null;
+                    tooltipEl.classList.remove('visible');
+                    updateDefaultInfoStrip();
+                    updateFormulaHighlight();
+                    drawChart(null);
+                }
+            });
+
+            // ============ 自动演示 ============
+            function stopAnimation() {
+                if (animTimer) clearTimeout(animTimer);
+                animTimer = null;
+                isAnimating = false;
+                btnAnimate.textContent = '▶ 自动演示';
+                btnAnimate.classList.remove('secondary');
+                btnAnimate.classList.add('green');
+                infoStrip.classList.remove('pulse-highlight');
+            }
+
+            function startAnimation() {
+                if (isAnimating) {
+                    stopAnimation();
+                    updateDefaultInfoStrip();
+                    return;
+                }
+                isAnimating = true;
+                btnAnimate.textContent = '⏹ 停止';
+                btnAnimate.classList.remove('green');
+                btnAnimate.classList.add('secondary');
+
+                let currentN = n;
+                const maxN = 12;
+                const minN = 1;
+                let direction = 1;
+
+                function step() {
+                    if (!isAnimating) return;
+
+                    currentN += direction;
+                    if (currentN > maxN) {
+                        currentN = maxN - 1;
+                        direction = -1;
+                    } else if (currentN < minN) {
+                        currentN = minN + 1;
+                        direction = 1;
+                    }
+
+                    n = currentN;
+                    nSlider.value = n;
+                    nDisplay.textContent = n;
+                    hoverP = null;
+                    tooltipEl.classList.remove('visible');
+                    updateFormulaHighlight();
+                    drawChart(null);
+
+                    const pRef = 0.6;
+                    const R1ref = reliability1(pRef, n);
+                    const R2ref = reliability2(pRef, n);
+                    const diffRef = R2ref - R1ref;
+                    const diffPctRef = R1ref > 0.0001 ? (diffRef / R1ref * 100) : 0;
+                    if (n > 1) {
+                        infoStrip.innerHTML = `
+                  🎬 自动演示中 · n = <span class="highlight">${n}</span> ·
+                  在 p=0.6 处，系统2可靠性高出 <span class="tag-improve">${diffPctRef.toFixed(1)}%</span>
+                `;
+                    } else {
+                        infoStrip.innerHTML = `
+                  🎬 自动演示中 · n = <span class="highlight">${n}</span> ·
+                  两条曲线完全重合（n=1时两者等价）
+                `;
+                    }
+
+                    animTimer = setTimeout(() => step(), 900);
+                }
+
+                animTimer = setTimeout(() => step(), 300);
+            }
+
+            btnAnimate.addEventListener('click', startAnimation);
+
+            // ============ 重置 ============
+            btnReset.addEventListener('click', () => {
+                stopAnimation();
+                n = 4;
+                nSlider.value = 4;
+                nDisplay.textContent = 4;
+                hoverP = null;
+                tooltipEl.classList.remove('visible');
+                updateDefaultInfoStrip();
+                updateFormulaHighlight();
+                drawChart(null);
+            });
+
+            // ============ 窗口大小变化 ============
+            let resizeTimeout;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimeout);
+                resizeTimeout = setTimeout(() => {
+                    dpr = Math.min(window.devicePixelRatio || 1, 2);
+                    drawChart(hoverP);
+                }, 150);
+            });
+
+            // ============ 启动 ============
+            resizeCanvas();
+            updateFormulaHighlight();
+            drawChart(null);
+            updateDefaultInfoStrip();
+            nDisplay.textContent = n;
+
+            console.log('✅ 系统可靠性对比图表已就绪（风格统一版）');
+            console.log('   📘 系统1（附加通路）: R₁ = pⁿ(2−pⁿ)  — 蓝色曲线');
+            console.log('   📙 系统2（附加元件）: R₂ = [p(2−p)]ⁿ  — 红色曲线');
+            console.log('   🖱️  移动鼠标到图表上查看详细数值对比');
+            console.log('   🎚️  拖动滑块调整参数 n（当前 n =', n, '）');
+            console.log('   📐  当 n > 1 时，系统2（附加元件）可靠性始终更高');
+            console.log('   🎬  点击"自动演示"观看 n 循环变化');
+        })();
+    </script>
+</body>
+</html>

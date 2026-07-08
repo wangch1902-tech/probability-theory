@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>几何概率定义 · 几何概型</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --blue: #2563eb;
+      --orange: #f59e0b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 22px 28px;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 16px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    main {
+      flex: 1;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      padding: 28px 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 24px;
+      box-shadow: var(--shadow);
+      max-width: 720px;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .canvas-container {
+      position: relative;
+      width: 100%;
+      max-width: 480px;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      margin: 0 auto 20px;
+    }
+
+    .canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: var(--radius);
+    }
+
+    .info-section {
+      width: 100%;
+      text-align: center;
+    }
+
+    .formula-box {
+      background: #f3f4f6;
+      border-radius: 12px;
+      padding: 16px;
+      margin: 16px 0;
+      font-family: "Cambria Math", "Microsoft YaHei", serif;
+      font-size: 20px;
+      color: #111827;
+      border-left: 5px solid var(--blue);
+    }
+
+    .formula-box .frac {
+      display: inline-block;
+      vertical-align: middle;
+      text-align: center;
+      margin: 0 4px;
+    }
+
+    .formula-box .frac > span {
+      display: block;
+      padding: 0 6px;
+    }
+
+    .formula-box .frac .num {
+      border-bottom: 2px solid #111827;
+    }
+
+    .explain {
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    .highlight {
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 22px;
+      }
+      .card {
+        padding: 16px;
+      }
+      .formula-box {
+        font-size: 17px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>几何概率定义 · 几何概型</h1>
+    <p>向可度量的有界区域 Ω 内随机投掷质点，事件 A 的概率等于 A 的度量与 Ω 的度量之比</p>
+  </header>
+
+  <main>
+    <section class="card">
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="mainCanvas" aria-label="几何概率示意图：正方形样本空间内切单位圆"></canvas>
+      </div>
+
+      <div class="info-section">
+        <div class="formula-box" id="formulaDisplay">
+          <span style="font-weight:700;">P(A)</span> = 
+          <span class="frac">
+            <span class="num">L(A)</span>
+            <span>L(Ω)</span>
+          </span>
+          = 
+          <span class="frac">
+            <span class="num">π · 1²</span>
+            <span>2 × 2</span>
+          </span>
+          = <span class="highlight">π / 4 ≈ 0.7854</span>
+        </div>
+        <div class="explain">
+          <span style="font-weight:700;">样本空间 Ω：</span>边长为 2 的正方形区域<br>
+          <span style="font-weight:700;">事件 A：</span>以原点为圆心、半径为 1 的单位圆<br>
+          质点落在正方形内任意位置等可能，因此概率由面积比决定。
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function() {
+      const canvas = document.getElementById('mainCanvas');
+      const ctx = canvas.getContext('2d');
+      const container = document.getElementById('canvasContainer');
+
+      const LOGICAL_SIZE = 500;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let scaleFactor = 1;
+
+      const squareHalf = 200;
+      const centerX = LOGICAL_SIZE / 2;
+      const centerY = LOGICAL_SIZE / 2;
+      const circleRadius = squareHalf; // 单位圆半径逻辑长度200
+
+      function resizeCanvas() {
+        const containerWidth = container.clientWidth;
+        const containerHeight = container.clientHeight;
+        const size = Math.min(containerWidth, containerHeight);
+        canvas.style.width = size + 'px';
+        canvas.style.height = size + 'px';
+
+        const pixelSize = Math.round(size * dpr);
+        if (canvas.width !== pixelSize || canvas.height !== pixelSize) {
+          canvas.width = pixelSize;
+          canvas.height = pixelSize;
+        }
+        scaleFactor = size / LOGICAL_SIZE;
+      }
+
+      function setupTransform(ctx) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr * scaleFactor, dpr * scaleFactor);
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+        setupTransform(ctx);
+
+        // 白色背景
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+
+        const sqX = centerX - squareHalf;
+        const sqY = centerY - squareHalf;
+        const sqSize = squareHalf * 2;
+
+        // --- 正方形 Ω ---
+        ctx.fillStyle = 'rgba(0,0,0,0.03)';
+        ctx.fillRect(sqX, sqY, sqSize, sqSize);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.8;
+        ctx.setLineDash([]);
+        ctx.strokeRect(sqX, sqY, sqSize, sqSize);
+
+        // 正方形边长数字（无虚线）
+        ctx.fillStyle = '#1e293b';
+        ctx.font = 'bold 17px "Microsoft YaHei", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'bottom';
+        ctx.fillText('2', centerX, sqY - 8);
+        ctx.save();
+        ctx.translate(sqX + sqSize + 14, centerY);
+        ctx.fillText('2', 0, 0);
+        ctx.restore();
+
+        // --- 圆 A ---
+        ctx.fillStyle = 'rgba(37, 99, 235, 0.35)';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, circleRadius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 2.8;
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, circleRadius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        // 圆心点
+        ctx.fillStyle = '#1e3a8a';
+        ctx.beginPath();
+        ctx.arc(centerX, centerY, 5, 0, Math.PI * 2);
+        ctx.fill();
+
+        // --- 半径线（圆心到圆周） ---
+        const angle = -Math.PI / 4; // -45度方向
+        const radiusEndX = centerX + circleRadius * Math.cos(angle);
+        const radiusEndY = centerY + circleRadius * Math.sin(angle);
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#1d4ed8';
+        ctx.lineWidth = 1.8;
+        ctx.setLineDash([5, 4]);
+        ctx.moveTo(centerX, centerY);
+        ctx.lineTo(radiusEndX, radiusEndY);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // --- 标注 Ω（正方形内部，圆外左上角） ---
+        ctx.fillStyle = '#1f2937';
+        ctx.font = 'bold 18px "Microsoft YaHei", Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText('Ω', sqX + 16, sqY + 16);
+
+        // --- 半径标注 r = 1 放在半径中点附近，垂直偏移避开线条 ---
+        const midX = (centerX + radiusEndX) / 2;
+        const midY = (centerY + radiusEndY) / 2;
+        // 半径方向向量 (cos, sin)，法向量 (-sin, cos)
+        const nx = -Math.sin(angle);
+        const ny = Math.cos(angle);
+        const offset = 16; // 偏移距离
+        const rLabelX = midX + nx * offset;
+        const rLabelY = midY + ny * offset;
+
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = 'italic 15px "Microsoft YaHei", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('r = 1', rLabelX, rLabelY);
+
+        // --- 字母 A（圆内左下角） ---
+        const aLabelX = centerX - 78;
+        const aLabelY = centerY + 72;
+        ctx.fillStyle = '#1e3a8a';
+        ctx.font = 'bold 18px "Microsoft YaHei", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('A', aLabelX, aLabelY);
+
+        // 不再绘制右下角的概率文字
+      }
+
+      function redraw() {
+        resizeCanvas();
+        draw();
+      }
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(redraw, 100);
+      });
+
+      redraw();
+    })();
+  </script>
+</body>
+</html>

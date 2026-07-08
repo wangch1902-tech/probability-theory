@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>全概率公式 · 交互演示</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #d1d5db;
+            --blue: #2563eb;
+            --orange: #f59e0b;
+            --green: #16a34a;
+            --red: #dc2626;
+            --purple: #7c3aed;
+            --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+            --radius: 16px;
+        }
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        header {
+            padding: 22px 28px;
+            background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+            color: white;
+            text-align: center;
+        }
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            font-weight: 700;
+        }
+        header p {
+            margin: 0;
+            opacity: 0.92;
+            font-size: 16px;
+            max-width: 720px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+        main {
+            flex: 1;
+            padding: 22px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 16px;
+        }
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 22px;
+            box-shadow: var(--shadow);
+            max-width: 1050px;
+            width: 100%;
+        }
+        .main-grid {
+            display: grid;
+            grid-template-columns: 1fr 320px;
+            gap: 20px;
+            align-items: start;
+        }
+        .canvas-panel { text-align: center; }
+        .canvas-panel h3 {
+            font-size: 16px;
+            margin-bottom: 8px;
+            color: #1e3a8a;
+            border-left: 4px solid var(--blue);
+            padding-left: 10px;
+            display: inline-block;
+        }
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 540px;
+            aspect-ratio: 54 / 46;
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+        .canvas-wrap canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+        }
+        .legend-row {
+            display: flex;
+            justify-content: center;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            font-size: 12px;
+            color: var(--muted);
+        }
+        .legend-row .leg-item { display: flex; align-items: center; gap: 5px; }
+        .legend-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 3px;
+            flex-shrink: 0;
+            border: 1px solid rgba(0,0,0,0.15);
+        }
+        .slider-panel h3 {
+            font-size: 16px;
+            margin-bottom: 6px;
+            color: #1e3a8a;
+            border-left: 4px solid var(--blue);
+            padding-left: 10px;
+            display: inline-block;
+        }
+        .slider-group {
+            margin-bottom: 14px;
+            padding: 12px 14px;
+            background: #fafbfc;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+        }
+        .slider-group .sg-title {
+            font-weight: 700;
+            font-size: 13px;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+        .slider-row {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin: 7px 0;
+            font-size: 13px;
+        }
+        .slider-row label {
+            width: 52px;
+            flex-shrink: 0;
+            font-weight: 600;
+            color: #4b5563;
+            text-align: right;
+        }
+        .slider-row input[type=range] {
+            flex: 1;
+            height: 6px;
+            border-radius: 6px;
+            background: #e2e8f0;
+            -webkit-appearance: none;
+            appearance: none;
+            outline: none;
+            cursor: pointer;
+            min-width: 60px;
+        }
+        .slider-row input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            background: var(--blue);
+            cursor: pointer;
+            border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+        }
+        .slider-row .val {
+            width: 36px;
+            flex-shrink: 0;
+            text-align: center;
+            font-weight: 700;
+            font-size: 13px;
+            color: #1e3a8a;
+        }
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .btn {
+            border: 0;
+            border-radius: 10px;
+            padding: 10px 14px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            transition: all 0.2s;
+        }
+        .btn.primary { background: var(--blue); color: white; }
+        .btn.primary:hover { background: #1d4ed8; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(37,99,235,0.25); }
+        .btn.secondary { background: #e5e7eb; color: #374151; }
+        .btn.secondary:hover { background: #d1d5db; }
+        .btn.green { background: var(--green); color: white; }
+        .btn.green:hover { background: #15803d; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(22,163,74,0.25); }
+        .formula-card { text-align: center; }
+        .formula-display {
+            background: #f3f4f6;
+            border-radius: 12px;
+            padding: 16px 20px;
+            font-family: "Cambria Math", "Microsoft YaHei", serif;
+            font-size: 17px;
+            color: #111827;
+            line-height: 1.9;
+            border-left: 5px solid var(--purple);
+            text-align: center;
+            transition: all 0.35s;
+        }
+        .formula-display .term {
+            display: inline-block;
+            padding: 4px 8px;
+            margin: 2px 4px;
+            border-radius: 6px;
+            font-weight: 700;
+            transition: all 0.4s;
+        }
+        .formula-display .term.b1 { background: rgba(91,155,213,0.22); color: #1a4a7a; }
+        .formula-display .term.b2 { background: rgba(91,168,142,0.22); color: #1a5a40; }
+        .formula-display .term.b3 { background: rgba(176,124,216,0.22); color: #4a2080; }
+        .formula-display .term.highlight-pulse {
+            animation: pulseTerm 0.7s ease-in-out;
+            box-shadow: 0 0 0 5px rgba(245,158,11,0.35);
+        }
+        @keyframes pulseTerm {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        .result-box {
+            margin-top: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            color: #1e3a8a;
+            text-align: center;
+        }
+        .result-box .big-num { font-size: 28px; color: #c2410c; }
+        .explain-text {
+            color: var(--muted);
+            font-size: 13px;
+            line-height: 1.7;
+            text-align: center;
+            margin-top: 6px;
+        }
+        @media (max-width: 820px) {
+            .main-grid { grid-template-columns: 1fr; gap: 14px; }
+            .canvas-wrap { max-width: 440px; aspect-ratio: 54 / 46; }
+            header h1 { font-size: 22px; }
+            .formula-display { font-size: 15px; }
+            .slider-row label { width: 42px; font-size: 11px; }
+            .slider-row .val { width: 28px; font-size: 11px; }
+        }
+        @media (max-width: 480px) {
+            .canvas-wrap { max-width: 340px; aspect-ratio: 54 / 46; }
+            header h1 { font-size: 19px; }
+            .formula-display { font-size: 13px; padding: 10px 12px; }
+            .btn { padding: 8px 10px; font-size: 11px; }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>全概率公式 · 交互演示</h1>
+        <p>样本空间 Ω 被完备事件组 B₁、B₂、B₃ 划分，事件 A 的概率等于各条件概率的加权和</p>
+    </header>
+    <main>
+        <div class="card">
+            <div class="main-grid">
+                <div class="canvas-panel">
+                    <h3>📐 样本空间划分与事件 A</h3>
+                    <div class="canvas-wrap" id="wrapCanvas">
+                        <canvas id="mainCanvas" aria-label="全概率公式划分图"></canvas>
+                    </div>
+                    <div class="legend-row">
+                        <span class="leg-item"><span class="legend-dot" style="background:rgba(91,155,213,0.7);"></span> B₁</span>
+                        <span class="leg-item"><span class="legend-dot" style="background:rgba(91,168,142,0.7);"></span> B₂</span>
+                        <span class="leg-item"><span class="legend-dot" style="background:rgba(176,124,216,0.7);"></span> B₃</span>
+                        <span class="leg-item"><span class="legend-dot" style="background:#e87830;"></span> A∩Bᵢ</span>
+                    </div>
+                </div>
+                <div class="slider-panel">
+                    <h3>🎚️ 参数调整</h3>
+                    <div class="slider-group">
+                        <div class="sg-title">完备事件组概率（划分权重）</div>
+                        <div class="slider-row">
+                            <label>P(B₁)</label>
+                            <input type="range" id="sliderPB1" min="0" max="100" value="30" step="1" />
+                            <span class="val" id="valPB1">0.30</span>
+                        </div>
+                        <div class="slider-row">
+                            <label>P(B₂)</label>
+                            <input type="range" id="sliderPB2" min="0" max="100" value="30" step="1" />
+                            <span class="val" id="valPB2">0.30</span>
+                        </div>
+                        <div class="slider-row">
+                            <label>P(B₃)</label>
+                            <span style="flex:1;text-align:center;font-weight:700;color:#7c3aed;" id="valPB3">0.40</span>
+                            <span style="font-size:11px;color:var(--muted);">自动计算</span>
+                        </div>
+                    </div>
+                    <div class="slider-group">
+                        <div class="sg-title">条件概率 P(A | Bᵢ)</div>
+                        <div class="slider-row">
+                            <label>P(A|B₁)</label>
+                            <input type="range" id="sliderPAB1" min="0" max="100" value="75" step="1" />
+                            <span class="val" id="valPAB1">0.75</span>
+                        </div>
+                        <div class="slider-row">
+                            <label>P(A|B₂)</label>
+                            <input type="range" id="sliderPAB2" min="0" max="100" value="40" step="1" />
+                            <span class="val" id="valPAB2">0.40</span>
+                        </div>
+                        <div class="slider-row">
+                            <label>P(A|B₃)</label>
+                            <input type="range" id="sliderPAB3" min="0" max="100" value="15" step="1" />
+                            <span class="val" id="valPAB3">0.15</span>
+                        </div>
+                    </div>
+                    <div class="btn-row">
+                        <button class="btn green" id="btnAnimate">▶ 自动演示</button>
+                        <button class="btn secondary" id="btnReset">↺ 重置默认</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card formula-card">
+            <h2 style="font-size:17px;margin:0 0 10px;border-left:5px solid var(--purple);padding-left:10px;text-align:left;">📝 全概率公式展开</h2>
+            <div class="formula-display" id="formulaDisplay">
+                <span style="font-weight:700;color:#1e3a8a;">P(A)</span> =
+                <span class="term b1" id="termB1">P(B₁)·P(A|B₁) = 0.30×0.75 = 0.2250</span> +
+                <span class="term b2" id="termB2">P(B₂)·P(A|B₂) = 0.30×0.40 = 0.1200</span> +
+                <span class="term b3" id="termB3">P(B₃)·P(A|B₃) = 0.40×0.15 = 0.0600</span>
+            </div>
+            <div class="result-box">
+                事件 A 的总概率：<span class="big-num" id="resultPA">0.4050</span>
+            </div>
+            <p class="explain-text">
+                💡 <strong>核心思想：</strong>将复杂事件 A 分解为互斥的 <strong>A∩B₁、A∩B₂、A∩B₃</strong>，<br>
+                分别计算各部分的概率再求和。权重 P(Bᵢ) 越大或条件概率 P(A|Bᵢ) 越高，该部分对 P(A) 的贡献越大。
+            </p>
+        </div>
+    </main>
+    <script>
+        (function() {
+            const canvas = document.getElementById('mainCanvas');
+            const ctx = canvas.getContext('2d');
+            const wrapCanvas = document.getElementById('wrapCanvas');
+            const sliderPB1 = document.getElementById('sliderPB1');
+            const sliderPB2 = document.getElementById('sliderPB2');
+            const sliderPAB1 = document.getElementById('sliderPAB1');
+            const sliderPAB2 = document.getElementById('sliderPAB2');
+            const sliderPAB3 = document.getElementById('sliderPAB3');
+            const valPB1 = document.getElementById('valPB1');
+            const valPB2 = document.getElementById('valPB2');
+            const valPB3 = document.getElementById('valPB3');
+            const valPAB1 = document.getElementById('valPAB1');
+            const valPAB2 = document.getElementById('valPAB2');
+            const valPAB3 = document.getElementById('valPAB3');
+            const termB1 = document.getElementById('termB1');
+            const termB2 = document.getElementById('termB2');
+            const termB3 = document.getElementById('termB3');
+            const resultPA = document.getElementById('resultPA');
+            const btnAnimate = document.getElementById('btnAnimate');
+            const btnReset = document.getElementById('btnReset');
+
+            const LOGICAL_W = 540;
+            const LOGICAL_H = 460;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            const omegaX = 40;
+            const omegaY = 30;
+            const omegaW = LOGICAL_W - 80;
+            const omegaH = 300;
+
+            let pB1 = 0.30;
+            let pB2 = 0.30;
+            let pB3 = 0.40;
+            let pAB1 = 0.75;
+            let pAB2 = 0.40;
+            let pAB3 = 0.15;
+            let animStep = -1;
+            let animTimer = null;
+            let isAnimating = false;
+
+            function resizeCanvas() {
+                const w = wrapCanvas.clientWidth;
+                const h = wrapCanvas.clientHeight;
+                const aspect = LOGICAL_W / LOGICAL_H;
+                let cssW, cssH;
+                if (w / h > aspect) {
+                    cssH = Math.min(h, LOGICAL_H);
+                    cssW = cssH * aspect;
+                } else {
+                    cssW = Math.min(w, LOGICAL_W);
+                    cssH = cssW / aspect;
+                }
+                canvas.style.width = cssW + 'px';
+                canvas.style.height = cssH + 'px';
+                const pxW = Math.round(cssW * dpr);
+                const pxH = Math.round(cssH * dpr);
+                if (canvas.width !== pxW || canvas.height !== pxH) {
+                    canvas.width = pxW;
+                    canvas.height = pxH;
+                }
+                return cssW / LOGICAL_W;
+            }
+
+            function setupTransform(ctx, scale) {
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr * scale, dpr * scale);
+            }
+
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            function draw(scale) {
+                ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+                setupTransform(ctx, scale);
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+                const w1 = omegaW * pB1;
+                const w2 = omegaW * pB2;
+                const w3 = omegaW * pB3;
+                const x1 = omegaX;
+                const x2 = omegaX + w1;
+                const x3 = omegaX + w1 + w2;
+                const colorB1 = { r: 91, g: 155, b: 213 };
+                const colorB2 = { r: 91, g: 168, b: 142 };
+                const colorB3 = { r: 176, g: 124, b: 216 };
+                const colorA = { r: 232, g: 120, b: 48 };
+
+                ctx.fillStyle = 'rgba(0,0,0,0.02)';
+                drawRoundedRect(ctx, omegaX, omegaY, omegaW, omegaH, 10);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+                ctx.lineWidth = 2.2;
+                ctx.setLineDash([6, 3]);
+                drawRoundedRect(ctx, omegaX, omegaY, omegaW, omegaH, 10);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                const alpha1 = (animStep === -1 || animStep === 0 || animStep === 3) ? 0.55 : 0.18;
+                ctx.fillStyle = `rgba(${colorB1.r},${colorB1.g},${colorB1.b},${alpha1})`;
+                ctx.fillRect(x1, omegaY, w1, omegaH);
+                ctx.strokeStyle = `rgba(${colorB1.r},${colorB1.g},${colorB1.b},0.7)`;
+                ctx.lineWidth = 2;
+                ctx.setLineDash([]);
+                ctx.strokeRect(x1, omegaY, w1, omegaH);
+
+                const alpha2 = (animStep === -1 || animStep === 1 || animStep === 3) ? 0.55 : 0.18;
+                ctx.fillStyle = `rgba(${colorB2.r},${colorB2.g},${colorB2.b},${alpha2})`;
+                ctx.fillRect(x2, omegaY, w2, omegaH);
+                ctx.strokeStyle = `rgba(${colorB2.r},${colorB2.g},${colorB2.b},0.7)`;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x2, omegaY, w2, omegaH);
+
+                const alpha3 = (animStep === -1 || animStep === 2 || animStep === 3) ? 0.55 : 0.18;
+                ctx.fillStyle = `rgba(${colorB3.r},${colorB3.g},${colorB3.b},${alpha3})`;
+                ctx.fillRect(x3, omegaY, w3, omegaH);
+                ctx.strokeStyle = `rgba(${colorB3.r},${colorB3.g},${colorB3.b},0.7)`;
+                ctx.lineWidth = 2;
+                ctx.strokeRect(x3, omegaY, w3, omegaH);
+
+                const hA1 = omegaH * pAB1;
+                const yA1 = omegaY + omegaH - hA1;
+                const highlightAlpha1 = (animStep === -1 || animStep === 0 || animStep === 3) ? 0.75 : 0.25;
+                ctx.fillStyle = `rgba(${colorA.r},${colorA.g},${colorA.b},${highlightAlpha1})`;
+                ctx.fillRect(x1 + 3, yA1, w1 - 6, hA1 - 3);
+                if (animStep === 0 || (animStep === 3 && pAB1 > 0.02)) {
+                    ctx.strokeStyle = '#c2410c';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(x1 + 3, yA1, w1 - 6, hA1 - 3);
+                }
+
+                const hA2 = omegaH * pAB2;
+                const yA2 = omegaY + omegaH - hA2;
+                const highlightAlpha2 = (animStep === -1 || animStep === 1 || animStep === 3) ? 0.75 : 0.25;
+                ctx.fillStyle = `rgba(${colorA.r},${colorA.g},${colorA.b},${highlightAlpha2})`;
+                ctx.fillRect(x2 + 3, yA2, w2 - 6, hA2 - 3);
+                if (animStep === 1 || (animStep === 3 && pAB2 > 0.02)) {
+                    ctx.strokeStyle = '#c2410c';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(x2 + 3, yA2, w2 - 6, hA2 - 3);
+                }
+
+                const hA3 = omegaH * pAB3;
+                const yA3 = omegaY + omegaH - hA3;
+                const highlightAlpha3 = (animStep === -1 || animStep === 2 || animStep === 3) ? 0.75 : 0.25;
+                ctx.fillStyle = `rgba(${colorA.r},${colorA.g},${colorA.b},${highlightAlpha3})`;
+                ctx.fillRect(x3 + 3, yA3, w3 - 6, hA3 - 3);
+                if (animStep === 2 || (animStep === 3 && pAB3 > 0.02)) {
+                    ctx.strokeStyle = '#c2410c';
+                    ctx.lineWidth = 2.5;
+                    ctx.strokeRect(x3 + 3, yA3, w3 - 6, hA3 - 3);
+                }
+
+                ctx.fillStyle = '#1f2937';
+                ctx.font = 'bold 17px "Microsoft YaHei", Arial, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText('Ω', omegaX + 8, omegaY + 8);
+
+                const labelY = omegaY + omegaH + 20;
+                ctx.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                if (w1 > 45) {
+                    ctx.fillStyle = '#1a4a7a';
+                    ctx.fillText('B₁', x1 + w1 / 2, labelY);
+                    ctx.font = '11px "Microsoft YaHei", Arial, sans-serif';
+                    ctx.fillText('P(B₁)=' + pB1.toFixed(2), x1 + w1 / 2, labelY + 16);
+                    ctx.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                }
+                if (w2 > 45) {
+                    ctx.fillStyle = '#1a5a40';
+                    ctx.fillText('B₂', x2 + w2 / 2, labelY);
+                    ctx.font = '11px "Microsoft YaHei", Arial, sans-serif';
+                    ctx.fillText('P(B₂)=' + pB2.toFixed(2), x2 + w2 / 2, labelY + 16);
+                    ctx.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                }
+                if (w3 > 45) {
+                    ctx.fillStyle = '#4a2080';
+                    ctx.fillText('B₃', x3 + w3 / 2, labelY);
+                    ctx.font = '11px "Microsoft YaHei", Arial, sans-serif';
+                    ctx.fillText('P(B₃)=' + pB3.toFixed(2), x3 + w3 / 2, labelY + 16);
+                    ctx.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                }
+
+                const aLabelY = omegaY + omegaH + 60;
+                ctx.font = 'bold 12px "Microsoft YaHei", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'middle';
+                if (w1 > 55 && pAB1 > 0.005) {
+                    ctx.fillStyle = '#c2410c';
+                    ctx.fillText('P(A|B₁)=' + pAB1.toFixed(2), x1 + w1 / 2, aLabelY);
+                }
+                if (w2 > 55 && pAB2 > 0.005) {
+                    ctx.fillStyle = '#c2410c';
+                    ctx.fillText('P(A|B₂)=' + pAB2.toFixed(2), x2 + w2 / 2, aLabelY);
+                }
+                if (w3 > 55 && pAB3 > 0.005) {
+                    ctx.fillStyle = '#c2410c';
+                    ctx.fillText('P(A|B₃)=' + pAB3.toFixed(2), x3 + w3 / 2, aLabelY);
+                }
+
+                const legendY = aLabelY + 26;
+                ctx.fillStyle = '#6b7280';
+                ctx.font = 'italic 12px "Microsoft YaHei", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('橙色高度 ∝ P(A|Bᵢ)   ·   竖条宽度 ∝ P(Bᵢ)   ·   橙色面积 ∝ P(A∩Bᵢ)', LOGICAL_W / 2, legendY);
+            }
+
+            function updateAll(triggeredBySlider) {
+                const rawPB1 = parseInt(sliderPB1.value) / 100;
+                const rawPB2 = parseInt(sliderPB2.value) / 100;
+                const rawPAB1 = parseInt(sliderPAB1.value) / 100;
+                const rawPAB2 = parseInt(sliderPAB2.value) / 100;
+                const rawPAB3 = parseInt(sliderPAB3.value) / 100;
+
+                let pb1 = rawPB1;
+                let pb2 = rawPB2;
+                if (pb1 + pb2 > 1.0) {
+                    if (triggeredBySlider === 'pb1') {
+                        pb2 = Math.max(0, 1.0 - pb1);
+                        sliderPB2.value = Math.round(pb2 * 100);
+                    } else if (triggeredBySlider === 'pb2') {
+                        pb1 = Math.max(0, 1.0 - pb2);
+                        sliderPB1.value = Math.round(pb1 * 100);
+                    } else {
+                        pb2 = 1.0 - pb1;
+                        sliderPB2.value = Math.round(pb2 * 100);
+                    }
+                }
+                const pb3 = Math.max(0, 1 - pb1 - pb2);
+
+                pB1 = pb1;
+                pB2 = pb2;
+                pB3 = pb3;
+                pAB1 = rawPAB1;
+                pAB2 = rawPAB2;
+                pAB3 = rawPAB3;
+
+                valPB1.textContent = pB1.toFixed(2);
+                valPB2.textContent = pB2.toFixed(2);
+                valPB3.textContent = pB3.toFixed(2);
+                valPAB1.textContent = pAB1.toFixed(2);
+                valPAB2.textContent = pAB2.toFixed(2);
+                valPAB3.textContent = pAB3.toFixed(2);
+
+                const contrib1 = pB1 * pAB1;
+                const contrib2 = pB2 * pAB2;
+                const contrib3 = pB3 * pAB3;
+                const totalPA = contrib1 + contrib2 + contrib3;
+
+                termB1.textContent = `P(B₁)·P(A|B₁) = ${pB1.toFixed(2)}×${pAB1.toFixed(2)} = ${contrib1.toFixed(4)}`;
+                termB2.textContent = `P(B₂)·P(A|B₂) = ${pB2.toFixed(2)}×${pAB2.toFixed(2)} = ${contrib2.toFixed(4)}`;
+                termB3.textContent = `P(B₃)·P(A|B₃) = ${pB3.toFixed(2)}×${pAB3.toFixed(2)} = ${contrib3.toFixed(4)}`;
+                resultPA.textContent = totalPA.toFixed(4);
+
+                const maxPB2 = Math.max(0, Math.round((1.0 - pB1) * 100));
+                sliderPB2.max = maxPB2;
+                if (parseInt(sliderPB2.value) > maxPB2) {
+                    sliderPB2.value = maxPB2;
+                }
+
+                const scale = resizeCanvas();
+                draw(scale);
+            }
+
+            function stopAnimation() {
+                if (animTimer) clearTimeout(animTimer);
+                animTimer = null;
+                isAnimating = false;
+                animStep = -1;
+                btnAnimate.textContent = '▶ 自动演示';
+                btnAnimate.classList.remove('secondary');
+                btnAnimate.classList.add('green');
+                termB1.classList.remove('highlight-pulse');
+                termB2.classList.remove('highlight-pulse');
+                termB3.classList.remove('highlight-pulse');
+            }
+
+            function startAnimation() {
+                if (isAnimating) { stopAnimation(); updateAll(); return; }
+                isAnimating = true;
+                btnAnimate.textContent = '⏹ 停止';
+                btnAnimate.classList.remove('green');
+                btnAnimate.classList.add('secondary');
+                const steps = [
+                    { step: 0, term: termB1, delay: 300 },
+                    { step: 1, term: termB2, delay: 1500 },
+                    { step: 2, term: termB3, delay: 1500 },
+                    { step: 3, term: null, delay: 1500 },
+                ];
+                let idx = 0;
+                function runStep() {
+                    if (!isAnimating) return;
+                    if (idx >= steps.length) {
+                        idx = 0;
+                        termB1.classList.remove('highlight-pulse');
+                        termB2.classList.remove('highlight-pulse');
+                        termB3.classList.remove('highlight-pulse');
+                        animStep = -1;
+                        updateAll();
+                        animTimer = setTimeout(() => runStep(), 600);
+                        return;
+                    }
+                    const s = steps[idx];
+                    termB1.classList.remove('highlight-pulse');
+                    termB2.classList.remove('highlight-pulse');
+                    termB3.classList.remove('highlight-pulse');
+                    animStep = s.step;
+                    if (s.term) s.term.classList.add('highlight-pulse');
+                    updateAll();
+                    idx++;
+                    animTimer = setTimeout(() => runStep(), s.delay);
+                }
+                animTimer = setTimeout(() => runStep(), 200);
+            }
+
+            sliderPB1.addEventListener('input', () => updateAll('pb1'));
+            sliderPB2.addEventListener('input', () => updateAll('pb2'));
+            sliderPAB1.addEventListener('input', () => updateAll());
+            sliderPAB2.addEventListener('input', () => updateAll());
+            sliderPAB3.addEventListener('input', () => updateAll());
+            btnAnimate.addEventListener('click', startAnimation);
+            btnReset.addEventListener('click', () => {
+                stopAnimation();
+                sliderPB1.value = 30;
+                sliderPB2.value = 30;
+                sliderPAB1.value = 75;
+                sliderPAB2.value = 40;
+                sliderPAB3.value = 15;
+                sliderPB2.max = 70;
+                updateAll();
+            });
+
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(() => updateAll(), 120);
+            });
+
+            sliderPB2.max = 70;
+            updateAll();
+        })();
+    </script>
+</body>
+</html>

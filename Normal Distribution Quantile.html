@@ -1,0 +1,908 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>正态分布 · 分位点示意图</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #d1d5db;
+            --blue: #2563eb;
+            --purple: #7c3aed;
+            --purple-light: #b07cd8;
+            --red: #dc2626;
+            --red-light: #f87171;
+            --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+            --radius: 14px;
+            --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            margin: 0;
+            font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        header {
+            padding: 22px 28px;
+            background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        header::after {
+            content: '';
+            position: absolute;
+            top: -40px;
+            right: -30px;
+            width: 140px;
+            height: 140px;
+            background: rgba(255, 255, 255, 0.06);
+            border-radius: 50%;
+            pointer-events: none;
+        }
+        header h1 {
+            margin: 0 0 6px;
+            font-size: 26px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.03em;
+        }
+        header p {
+            margin: 0;
+            opacity: .9;
+            font-size: 14px;
+            position: relative;
+            z-index: 1;
+            letter-spacing: 0.02em;
+        }
+
+        main {
+            padding: 16px;
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            gap: 16px;
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 16px 18px;
+            box-shadow: var(--shadow);
+            border: 1px solid #eef1f5;
+        }
+
+        h2 {
+            font-size: 17px;
+            margin: 0 0 12px;
+            border-left: 5px solid var(--blue);
+            padding-left: 10px;
+            color: var(--text);
+            letter-spacing: 0.03em;
+        }
+        h3 {
+            font-size: 14px;
+            margin: 14px 0 6px;
+            color: #4b5563;
+            letter-spacing: 0.02em;
+            font-weight: 600;
+        }
+
+        /* 模式选择按钮 */
+        .mode-group {
+            display: flex;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .mode-btn {
+            flex: 1;
+            padding: 10px 8px;
+            border-radius: 10px;
+            border: 1.5px solid var(--line);
+            background: var(--card);
+            color: var(--text);
+            cursor: pointer;
+            font-size: 0.8rem;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all var(--transition);
+            letter-spacing: 0.02em;
+            text-align: center;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .mode-btn:hover {
+            border-color: #9ca3af;
+            background: #f8fafc;
+        }
+        .mode-btn.active {
+            border-color: var(--purple);
+            background: #f5f3ff;
+            color: #5b21b6;
+            font-weight: 700;
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.08);
+        }
+
+        .slider-group {
+            margin: 6px 0 2px;
+        }
+        .slider-group label {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.82rem;
+            color: #4b5563;
+            margin-bottom: 3px;
+            letter-spacing: 0.02em;
+            font-weight: 500;
+        }
+        .slider-group label .param-val {
+            font-weight: 700;
+            color: #5b21b6;
+            background: #f5f3ff;
+            padding: 2px 10px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            min-width: 48px;
+            text-align: center;
+            transition: all var(--transition);
+        }
+        input[type="range"] {
+            -webkit-appearance: none;
+            width: 100%;
+            height: 7px;
+            border-radius: 10px;
+            background: #e5e7eb;
+            outline: none;
+            cursor: pointer;
+            margin: 4px 0 10px;
+            transition: background var(--transition);
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 26px;
+            height: 26px;
+            border-radius: 50%;
+            background: #ffffff;
+            border: 2.5px solid var(--purple);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+            transition: all var(--transition);
+        }
+        input[type="range"]::-webkit-slider-thumb:hover {
+            border-color: #5b21b6;
+            box-shadow: 0 4px 14px rgba(124, 58, 237, 0.25);
+            transform: scale(1.05);
+        }
+
+        /* 预设分位点按钮 */
+        .preset-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-top: 4px;
+        }
+        .preset-btn {
+            padding: 7px 11px;
+            border-radius: 20px;
+            border: 1.2px solid #d1d5db;
+            background: #fafafa;
+            color: #374151;
+            cursor: pointer;
+            font-size: 0.76rem;
+            font-family: inherit;
+            font-weight: 500;
+            transition: all var(--transition);
+            letter-spacing: 0.02em;
+            user-select: none;
+            white-space: nowrap;
+        }
+        .preset-btn:hover {
+            border-color: #a78bfa;
+            background: #f5f3ff;
+            color: #5b21b6;
+        }
+        .preset-btn.highlight-preset {
+            border-color: var(--purple);
+            background: #ede9fe;
+            color: #5b21b6;
+            font-weight: 700;
+            box-shadow: 0 0 0 2px rgba(124, 58, 237, 0.1);
+        }
+
+        .stats-box {
+            margin-top: 10px;
+            padding: 12px 14px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            font-size: 0.82rem;
+            color: #374151;
+            line-height: 1.8;
+            letter-spacing: 0.02em;
+        }
+        .stats-box .stat-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .stats-box .stat-label {
+            color: var(--muted);
+            font-size: 0.78rem;
+        }
+        .stats-box .stat-value {
+            font-weight: 700;
+            color: #5b21b6;
+            font-family: "Consolas", "Menlo", "SF Mono", monospace;
+            font-size: 0.85rem;
+        }
+
+        .canvas-container {
+            position: relative;
+            background: #ffffff;
+            border-radius: var(--radius);
+            border: 1px solid var(--line);
+            overflow: hidden;
+            min-height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .canvas-container canvas {
+            display: block;
+            max-width: 100%;
+            max-height: 100%;
+            border-radius: var(--radius);
+        }
+        .canvas-hint {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.7rem;
+            color: #8899aa;
+            pointer-events: none;
+            letter-spacing: 0.03em;
+            opacity: 0.65;
+            transition: opacity 0.5s;
+            white-space: nowrap;
+        }
+
+        .info-bar {
+            margin-top: 12px;
+            padding: 10px 16px;
+            background: #f9fafb;
+            border-radius: 10px;
+            border: 1px solid var(--line);
+            font-size: 0.84rem;
+            color: var(--text);
+            letter-spacing: 0.03em;
+            min-height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .info-bar .highlight-text {
+            color: #5b21b6;
+            font-weight: 700;
+        }
+        .info-bar .formula {
+            font-family: "Consolas", "Menlo", "SF Mono", monospace;
+            background: rgba(0, 0, 0, 0.04);
+            padding: 3px 9px;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            color: #444;
+            letter-spacing: 0.01em;
+        }
+        .info-bar .prob-badge {
+            display: inline-block;
+            background: #fef2f2;
+            color: #dc2626;
+            padding: 3px 10px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-size: 0.82rem;
+            letter-spacing: 0.02em;
+        }
+
+        @media (max-width: 820px) {
+            main {
+                grid-template-columns: 1fr;
+                gap: 12px;
+                padding: 10px;
+            }
+            .mode-group {
+                gap: 4px;
+            }
+            .mode-btn {
+                padding: 8px 5px;
+                font-size: 0.72rem;
+            }
+            .preset-group {
+                gap: 4px;
+            }
+            .preset-btn {
+                padding: 5px 8px;
+                font-size: 0.7rem;
+            }
+            .canvas-container {
+                min-height: 300px;
+            }
+            header h1 {
+                font-size: 21px;
+            }
+            header p {
+                font-size: 12px;
+            }
+            .stats-box {
+                font-size: 0.75rem;
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>正态分布 · 分位点示意图</h1>
+        <p>标准正态分布 N(0,1) — 调节分位点，观察尾部概率</p>
+    </header>
+
+    <main>
+        <!-- 左侧控制面板 -->
+        <section class="card" id="controlPanel">
+            <h2>分位点设置</h2>
+
+            <h3>📌 模式选择</h3>
+            <div class="mode-group" id="modeGroup">
+                <button class="mode-btn active" data-mode="right">右尾</button>
+                <button class="mode-btn" data-mode="left">左尾</button>
+                <button class="mode-btn" data-mode="both">双侧</button>
+            </div>
+
+            <h3>📐 分位点 z</h3>
+            <div class="slider-group">
+                <label>z 值 <span class="param-val" id="valZ">1.96</span></label>
+                <input type="range" id="sliderZ" min="0" max="3.5" value="1.96" step="0.01" />
+            </div>
+
+            <h3>🎯 常见分位点</h3>
+            <div class="preset-group" id="presetGroup">
+                <button class="preset-btn" data-z="1.28">z=1.28</button>
+                <button class="preset-btn" data-z="1.645">z=1.645</button>
+                <button class="preset-btn highlight-preset" data-z="1.96">z=1.96</button>
+                <button class="preset-btn" data-z="2.33">z=2.33</button>
+                <button class="preset-btn" data-z="2.58">z=2.58</button>
+                <button class="preset-btn" data-z="3.0">z=3.0</button>
+            </div>
+
+            <!-- 数字特征 -->
+            <div class="stats-box" id="statsBox">
+                <div class="stat-row"><span class="stat-label">分位点 z</span><span class="stat-value" id="statZ">1.9600</span></div>
+                <div class="stat-row"><span class="stat-label">右尾概率 P(Z&gt;z)</span><span class="stat-value" id="statRight">0.0250</span></div>
+                <div class="stat-row" id="rowBoth"><span class="stat-label">双侧概率 P(|Z|&gt;z)</span><span class="stat-value" id="statBoth">0.0500</span></div>
+            </div>
+        </section>
+
+        <!-- 右侧画布 -->
+        <section class="card">
+            <div class="canvas-container" id="canvasContainer">
+                <canvas id="quantileCanvas" aria-label="正态分布分位点示意图"></canvas>
+                <span class="canvas-hint" id="canvasHint">拖动滑块调整分位点 · 红色区域为尾部概率</span>
+            </div>
+            <div class="info-bar" id="infoBar">
+                <span>当前：</span>
+                <span class="highlight-text" id="infoMode">右尾模式</span>
+                <span>| 分位点 z =</span>
+                <span class="highlight-text" id="infoZ">1.96</span>
+                <span>| 尾部概率</span>
+                <span class="prob-badge" id="infoProb">0.0250</span>
+            </div>
+        </section>
+    </main>
+
+    <script>
+        (function() {
+            const canvas = document.getElementById('quantileCanvas');
+            const ctx = canvas.getContext('2d');
+            const canvasContainer = document.getElementById('canvasContainer');
+            const canvasHint = document.getElementById('canvasHint');
+            const modeGroup = document.getElementById('modeGroup');
+            const presetGroup = document.getElementById('presetGroup');
+            const infoMode = document.getElementById('infoMode');
+            const infoZ = document.getElementById('infoZ');
+            const infoProb = document.getElementById('infoProb');
+            const statZ = document.getElementById('statZ');
+            const statRight = document.getElementById('statRight');
+            const statBoth = document.getElementById('statBoth');
+            const rowBoth = document.getElementById('rowBoth');
+            const valZ = document.getElementById('valZ');
+            const sliderZ = document.getElementById('sliderZ');
+            const allModeBtns = modeGroup.querySelectorAll('.mode-btn');
+            const allPresetBtns = presetGroup.querySelectorAll('.preset-btn');
+
+            const LOGICAL_W = 640;
+            const LOGICAL_H = 430;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let scaleFactor = 1;
+
+            const plotMargin = { top: 50, right: 35, bottom: 58, left: 55 };
+            const plotLeft = plotMargin.left;
+            const plotRight = LOGICAL_W - plotMargin.right;
+            const plotTop = plotMargin.top;
+            const plotBottom = LOGICAL_H - plotMargin.bottom;
+            const plotWidth = plotRight - plotLeft;
+            const plotHeight = plotBottom - plotTop;
+
+            // x轴范围：-4到4
+            const xMin = -4;
+            const xMax = 4;
+            // y轴最大值（标准正态峰值≈0.399，留余量到0.44）
+            const yMax = 0.44;
+
+            let currentMode = 'right'; // 'right' | 'left' | 'both'
+            let targetZ = 1.96;
+            let displayZ = 1.96;
+            let animId = null;
+            let smoothFactor = 1.0;
+            const SMOOTH_SPEED = 0.18;
+
+            // 标准正态分布PDF
+            function normalPDF(x) {
+                return Math.exp(-0.5 * x * x) / Math.sqrt(2 * Math.PI);
+            }
+
+            // 标准正态分布CDF（Abramowitz and Stegun近似）
+            function normalCDF(x) {
+                const a1 = 0.254829592;
+                const a2 = -0.284496736;
+                const a3 = 1.421413741;
+                const a4 = -1.453152027;
+                const a5 = 1.061405429;
+                const p = 0.3275911;
+                const sign = x < 0 ? -1 : 1;
+                const absX = Math.abs(x) / Math.sqrt(2);
+                const t = 1.0 / (1.0 + p * absX);
+                const y = 1.0 - (((((a5 * t + a4) * t) + a3) * t + a2) * t + a1) * t * Math.exp(-absX * absX);
+                return 0.5 * (1.0 + sign * y);
+            }
+
+            function lerp(a, b, t) { return a + (b - a) * t; }
+
+            function easeInOutCubic(t) { return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2; }
+
+            function resizeCanvas() {
+                const containerWidth = canvasContainer.clientWidth;
+                const containerHeight = canvasContainer.clientHeight;
+                const aspectRatio = LOGICAL_W / LOGICAL_H;
+                let cssWidth, cssHeight;
+                if (containerWidth / containerHeight > aspectRatio) {
+                    cssHeight = Math.min(containerHeight - 8, LOGICAL_H);
+                    cssWidth = cssHeight * aspectRatio;
+                } else {
+                    cssWidth = Math.min(containerWidth - 8, LOGICAL_W);
+                    cssHeight = cssWidth / aspectRatio;
+                }
+                canvas.style.width = cssWidth + 'px';
+                canvas.style.height = cssHeight + 'px';
+                const pixelWidth = Math.round(cssWidth * dpr);
+                const pixelHeight = Math.round(cssHeight * dpr);
+                if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+                    canvas.width = pixelWidth;
+                    canvas.height = pixelHeight;
+                }
+                scaleFactor = cssWidth / LOGICAL_W;
+            }
+
+            function setupTransform() {
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr * scaleFactor, dpr * scaleFactor);
+            }
+
+            function xToCanvas(x) {
+                return plotLeft + ((x - xMin) / (xMax - xMin)) * plotWidth;
+            }
+
+            function yToCanvas(y) {
+                return plotBottom - (y / yMax) * plotHeight;
+            }
+
+            function draw() {
+                ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+                setupTransform();
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+                const z = displayZ;
+                const NUM_SAMPLES = 500;
+
+                // 绘图区域背景
+                ctx.fillStyle = '#fafbfc';
+                ctx.beginPath();
+                ctx.roundRect(plotLeft, plotTop, plotWidth, plotHeight, 6);
+                ctx.fill();
+                ctx.strokeStyle = '#e5e7eb';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(plotLeft, plotTop, plotWidth, plotHeight, 6);
+                ctx.stroke();
+
+                // 网格线
+                const gridLinesY = 5;
+                ctx.strokeStyle = '#eef0f3';
+                ctx.lineWidth = 0.8;
+                ctx.setLineDash([4, 5]);
+                for (let i = 0; i <= gridLinesY; i++) {
+                    const y = plotBottom - (i / gridLinesY) * plotHeight;
+                    ctx.beginPath();
+                    ctx.moveTo(plotLeft, y);
+                    ctx.lineTo(plotRight, y);
+                    ctx.stroke();
+                }
+                // 垂直网格线（在x=0处加一条）
+                const zeroX = xToCanvas(0);
+                ctx.beginPath();
+                ctx.moveTo(zeroX, plotTop);
+                ctx.lineTo(zeroX, plotBottom);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Y轴标签
+                ctx.fillStyle = '#6b7280';
+                ctx.font = '11px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+                ctx.textAlign = 'right';
+                ctx.textBaseline = 'middle';
+                for (let i = 0; i <= gridLinesY; i++) {
+                    const y = plotBottom - (i / gridLinesY) * plotHeight;
+                    const val = (i / gridLinesY) * yMax;
+                    ctx.fillText(val.toFixed(2), plotLeft - 8, y);
+                }
+                ctx.fillText('0', plotLeft - 8, plotBottom);
+                ctx.save();
+                ctx.translate(plotLeft - 40, plotTop + plotHeight / 2);
+                ctx.rotate(-Math.PI / 2);
+                ctx.fillStyle = '#4b5563';
+                ctx.font = 'bold 12px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.fillText('f(x)', 0, 0);
+                ctx.restore();
+
+                // X轴
+                ctx.strokeStyle = '#c4c9d0';
+                ctx.lineWidth = 1.2;
+                ctx.beginPath();
+                ctx.moveTo(plotLeft, plotBottom);
+                ctx.lineTo(plotRight, plotBottom);
+                ctx.stroke();
+
+                // X轴刻度标签
+                ctx.fillStyle = '#4b5563';
+                ctx.font = '11px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+                ctx.textAlign = 'center';
+                ctx.textBaseline = 'top';
+                const tickValues = [-4, -3, -2, -1, 0, 1, 2, 3, 4];
+                tickValues.forEach(xv => {
+                    const tx = xToCanvas(xv);
+                    ctx.fillText(xv, tx, plotBottom + 8);
+                });
+                ctx.fillStyle = '#4b5563';
+                ctx.font = 'bold 12px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+                ctx.fillText('x', plotRight + 10, plotBottom + 2);
+
+                // 生成曲线采样点
+                const curvePoints = [];
+                for (let i = 0; i <= NUM_SAMPLES; i++) {
+                    const x = xMin + (i / NUM_SAMPLES) * (xMax - xMin);
+                    const y = normalPDF(x);
+                    curvePoints.push({ x, y, cx: xToCanvas(x), cy: yToCanvas(y) });
+                }
+
+                // --- 填充尾部区域 ---
+                const tailColor = 'rgba(220,38,38,0.32)';
+                const tailStroke = 'rgba(220,38,38,0.7)';
+
+                function fillTailRegion(xStart, xEnd, isRightTail) {
+                    // 找到曲线在[xStart, xEnd]范围内的点
+                    const regionPoints = curvePoints.filter(pt => pt.x >= xStart && pt.x <= xEnd);
+
+                    if (regionPoints.length < 2) return;
+
+                    ctx.beginPath();
+                    if (isRightTail) {
+                        // 右尾：从(xStart, 0)开始
+                        ctx.moveTo(xToCanvas(xStart), plotBottom);
+                        for (const pt of regionPoints) {
+                            ctx.lineTo(pt.cx, pt.cy);
+                        }
+                        ctx.lineTo(xToCanvas(xEnd), plotBottom);
+                    } else {
+                        // 左尾：从(xStart, 0)开始
+                        ctx.moveTo(xToCanvas(xStart), plotBottom);
+                        for (const pt of regionPoints) {
+                            ctx.lineTo(pt.cx, pt.cy);
+                        }
+                        ctx.lineTo(xToCanvas(xEnd), plotBottom);
+                    }
+                    ctx.closePath();
+                    ctx.fillStyle = tailColor;
+                    ctx.fill();
+                }
+
+                if (currentMode === 'right') {
+                    fillTailRegion(z, xMax, true);
+                } else if (currentMode === 'left') {
+                    fillTailRegion(xMin, -z, false);
+                } else if (currentMode === 'both') {
+                    fillTailRegion(z, xMax, true);
+                    fillTailRegion(xMin, -z, false);
+                }
+
+                // --- 绘制主体曲线 ---
+                ctx.beginPath();
+                let firstPoint = true;
+                for (const pt of curvePoints) {
+                    if (firstPoint) {
+                        ctx.moveTo(pt.cx, pt.cy);
+                        firstPoint = false;
+                    } else {
+                        ctx.lineTo(pt.cx, pt.cy);
+                    }
+                }
+                ctx.strokeStyle = '#b07cd8';
+                ctx.lineWidth = 2.8;
+                ctx.stroke();
+
+                // --- 分位点虚线 ---
+                function drawQuantileLine(qx, label) {
+                    const cx = xToCanvas(qx);
+                    const cy = yToCanvas(normalPDF(qx));
+                    // 虚线从曲线到x轴
+                    ctx.strokeStyle = '#dc2626';
+                    ctx.lineWidth = 2;
+                    ctx.setLineDash([6, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(cx, cy);
+                    ctx.lineTo(cx, plotBottom);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                    // 在x轴上方画一个小圆点
+                    ctx.fillStyle = '#dc2626';
+                    ctx.beginPath();
+                    ctx.arc(cx, plotBottom, 5.5, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(cx, plotBottom, 3, 0, Math.PI * 2);
+                    ctx.fill();
+                    // 标注
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 13px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'top';
+                    ctx.fillText(label, cx, plotBottom + 10);
+                }
+
+                if (currentMode === 'right') {
+                    drawQuantileLine(z, `z=${z.toFixed(2)}`);
+                } else if (currentMode === 'left') {
+                    drawQuantileLine(-z, `-z=${(-z).toFixed(2)}`);
+                } else if (currentMode === 'both') {
+                    drawQuantileLine(z, `z=${z.toFixed(2)}`);
+                    drawQuantileLine(-z, `-z=${(-z).toFixed(2)}`);
+                }
+
+                // --- 顶部图例 ---
+                ctx.fillStyle = '#b07cd8';
+                ctx.font = 'bold 14px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText('标准正态分布 N(0,1)', plotLeft, 10);
+                ctx.fillStyle = '#6b7280';
+                ctx.font = '11px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+                const modeLabel = currentMode === 'right' ? '右尾分位点' : currentMode === 'left' ? '左尾分位点' :
+                    '双侧分位点';
+                ctx.fillText(`${modeLabel}  ·  红色区域 = 尾部概率`, plotLeft, 28);
+
+                // --- 右上角概率标签 ---
+                const rightProb = 1 - normalCDF(z);
+                const tagX = plotRight - 170;
+                const tagY = 8;
+                ctx.fillStyle = 'rgba(255,255,255,0.92)';
+                ctx.beginPath();
+                ctx.roundRect(tagX, tagY, 162, 44, 8);
+                ctx.fill();
+                ctx.strokeStyle = '#e5e7eb';
+                ctx.lineWidth = 1;
+                ctx.beginPath();
+                ctx.roundRect(tagX, tagY, 162, 44, 8);
+                ctx.stroke();
+                ctx.fillStyle = '#374151';
+                ctx.font = 'bold 11px "Consolas","Menlo","SF Mono",monospace';
+                ctx.textAlign = 'left';
+                ctx.textBaseline = 'top';
+                ctx.fillText(`P(Z>z)=${rightProb.toFixed(4)}`, tagX + 10, tagY + 7);
+                if (currentMode === 'both') {
+                    ctx.fillText(`P(|Z|>z)=${(2*rightProb).toFixed(4)}`, tagX + 10, tagY + 25);
+                } else if (currentMode === 'left') {
+                    ctx.fillText(`P(Z<-z)=${rightProb.toFixed(4)}`, tagX + 10, tagY + 25);
+                }
+            }
+
+            function updateStatsDisplay() {
+                const z = displayZ;
+                const rightProb = 1 - normalCDF(z);
+                statZ.textContent = z.toFixed(4);
+                statRight.textContent = rightProb.toFixed(4);
+                statBoth.textContent = (2 * rightProb).toFixed(4);
+
+                if (currentMode === 'both') {
+                    rowBoth.style.display = 'flex';
+                    infoProb.textContent = (2 * rightProb).toFixed(4);
+                } else {
+                    rowBoth.style.display = 'flex';
+                    infoProb.textContent = rightProb.toFixed(4);
+                }
+
+                valZ.textContent = z.toFixed(2);
+                infoZ.textContent = z.toFixed(2);
+                infoMode.textContent = currentMode === 'right' ? '右尾模式' : currentMode === 'left' ? '左尾模式' :
+                    '双侧模式';
+                document.getElementById('sliderZ').value = z;
+
+                // 更新预设按钮高亮
+                updatePresetHighlight(z);
+            }
+
+            function updatePresetHighlight(z) {
+                allPresetBtns.forEach(btn => {
+                    const presetZ = parseFloat(btn.dataset.z);
+                    btn.classList.remove('highlight-preset');
+                    if (Math.abs(presetZ - z) < 0.005) {
+                        btn.classList.add('highlight-preset');
+                    }
+                });
+            }
+
+            function setMode(mode) {
+                if (currentMode === mode) return;
+                currentMode = mode;
+                updateActiveModeBtn(mode);
+                updateStatsDisplay();
+                draw();
+                canvasHint.style.opacity = '0';
+                setTimeout(() => { canvasHint.style.opacity = '0.65'; }, 600);
+            }
+
+            function updateActiveModeBtn(mode) {
+                allModeBtns.forEach(btn => {
+                    btn.classList.remove('active');
+                    if (btn.dataset.mode === mode) btn.classList.add('active');
+                });
+            }
+
+            function setZ(newZ) {
+                targetZ = Math.max(0, Math.min(3.5, newZ));
+                document.getElementById('sliderZ').value = targetZ;
+                valZ.textContent = targetZ.toFixed(2);
+                restartSmoothAnim();
+            }
+
+            function restartSmoothAnim() {
+                if (!animId) animId = requestAnimationFrame(animationLoop);
+                smoothFactor = 0;
+            }
+
+            function animationLoop() {
+                smoothFactor = Math.min(1, smoothFactor + SMOOTH_SPEED);
+                const t = easeInOutCubic(smoothFactor);
+
+                if (Math.abs(displayZ - targetZ) > 0.0005) {
+                    displayZ = lerp(displayZ, targetZ, t);
+                    draw();
+                    updateStatsDisplay();
+                }
+
+                if (Math.abs(displayZ - targetZ) < 0.0005 && smoothFactor >= 0.99) {
+                    displayZ = targetZ;
+                    draw();
+                    updateStatsDisplay();
+                    animId = null;
+                    return;
+                }
+
+                animId = requestAnimationFrame(animationLoop);
+            }
+
+            // 模式按钮事件
+            modeGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.mode-btn');
+                if (!btn) return;
+                const mode = btn.dataset.mode;
+                setMode(mode);
+            });
+
+            // 滑块事件
+            document.getElementById('sliderZ').addEventListener('input', function() {
+                const val = parseFloat(this.value);
+                targetZ = val;
+                valZ.textContent = val.toFixed(2);
+                restartSmoothAnim();
+            });
+
+            // 预设按钮事件
+            presetGroup.addEventListener('click', (e) => {
+                const btn = e.target.closest('.preset-btn');
+                if (!btn) return;
+                const zVal = parseFloat(btn.dataset.z);
+                setZ(zVal);
+            });
+
+            // 键盘快捷键
+            window.addEventListener('keydown', (e) => {
+                const keyMap = {
+                    'r': 'right',
+                    'l': 'left',
+                    'b': 'both',
+                    'ArrowRight': 'right',
+                    'ArrowLeft': 'left',
+                    'ArrowDown': 'both',
+                };
+                const mode = keyMap[e.key.toLowerCase()];
+                if (mode && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement === document.body) {
+                    setMode(mode);
+                }
+                if (e.key === 'ArrowUp' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement ===
+                    document.body) {
+                    e.preventDefault();
+                    setZ(Math.min(3.5, targetZ + 0.05));
+                }
+                if (e.key === 'ArrowDown' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement ===
+                    document.body && !mode) {
+                    e.preventDefault();
+                    setZ(Math.max(0, targetZ - 0.05));
+                }
+            });
+
+            // 窗口大小变化
+            let resizeDebounce;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeDebounce);
+                resizeDebounce = setTimeout(() => {
+                    resizeCanvas();
+                    draw();
+                }, 150);
+            });
+
+            function init() {
+                resizeCanvas();
+                updateActiveModeBtn('right');
+                displayZ = targetZ;
+                updateStatsDisplay();
+                updatePresetHighlight(targetZ);
+                document.getElementById('sliderZ').value = targetZ;
+                valZ.textContent = targetZ.toFixed(2);
+                draw();
+            }
+
+            init();
+        })();
+    </script>
+</body>
+</html>

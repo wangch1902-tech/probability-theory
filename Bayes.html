@@ -1,0 +1,429 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+    <title>贝叶斯公式 · 交互演示</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #d1d5db;
+            --blue: #2563eb;
+            --orange: #f59e0b;
+            --green: #16a34a;
+            --red: #dc2626;
+            --purple: #7c3aed;
+            --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+            --radius: 16px;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: var(--bg); color: var(--text);
+            min-height: 100vh; display: flex; flex-direction: column;
+        }
+        header {
+            padding: 22px 28px;
+            background: linear-gradient(135deg, #7c3aed, #2563eb);
+            color: white; text-align: center;
+        }
+        header h1 { margin: 0 0 8px; font-size: 28px; font-weight: 700; }
+        header p { margin: 0; opacity: 0.92; font-size: 16px; max-width: 720px; margin: 0 auto; line-height: 1.5; }
+        main { flex: 1; padding: 22px 18px; display: flex; flex-direction: column; align-items: center; gap: 16px; }
+        .card {
+            background: var(--card); border-radius: var(--radius);
+            padding: 20px 22px; box-shadow: var(--shadow); max-width: 1050px; width: 100%;
+        }
+        .main-grid { display: grid; grid-template-columns: 1fr 320px; gap: 20px; align-items: start; }
+        .canvas-panel { text-align: center; }
+        .canvas-panel h3 {
+            font-size: 16px; margin-bottom: 8px; color: #4a2080;
+            border-left: 4px solid var(--purple); padding-left: 10px; display: inline-block;
+        }
+        .canvas-wrap {
+            position: relative; width: 100%; max-width: 540px;
+            aspect-ratio: 54 / 58; background: #ffffff;
+            border: 1px solid var(--line); border-radius: 12px; overflow: hidden; margin: 0 auto;
+        }
+        .canvas-wrap canvas { display: block; width: 100%; height: 100%; border-radius: 12px; }
+        .legend-row {
+            display: flex; justify-content: center; gap: 18px; flex-wrap: wrap;
+            margin-top: 8px; font-size: 12px; color: var(--muted);
+        }
+        .legend-row .leg-item { display: flex; align-items: center; gap: 5px; }
+        .legend-dot {
+            width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0;
+            border: 1px solid rgba(0,0,0,0.15);
+        }
+        .slider-panel h3 {
+            font-size: 16px; margin-bottom: 6px; color: #4a2080;
+            border-left: 4px solid var(--purple); padding-left: 10px; display: inline-block;
+        }
+        .slider-group {
+            margin-bottom: 14px; padding: 12px 14px;
+            background: #fafbfc; border-radius: 10px; border: 1px solid var(--line);
+        }
+        .slider-group .sg-title { font-weight: 700; font-size: 13px; margin-bottom: 6px; color: #374151; }
+        .slider-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 13px; }
+        .slider-row label { width: 52px; flex-shrink: 0; font-weight: 600; color: #4b5563; text-align: right; }
+        .slider-row input[type=range] {
+            flex: 1; height: 6px; border-radius: 6px; background: #e2e8f0;
+            -webkit-appearance: none; appearance: none; outline: none; cursor: pointer; min-width: 60px;
+        }
+        .slider-row input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 24px; height: 24px; border-radius: 50%;
+            background: var(--purple); cursor: pointer; border: 3px solid white;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.16);
+        }
+        .slider-row .val { width: 36px; flex-shrink: 0; text-align: center; font-weight: 700; font-size: 13px; color: #4a2080; }
+        .btn-row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+        .btn {
+            border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 700; font-size: 13px;
+            cursor: pointer; font-family: "Microsoft YaHei", Arial, sans-serif; transition: all 0.2s;
+        }
+        .btn.green { background: var(--green); color: white; }
+        .btn.green:hover { background: #15803d; transform: translateY(-1px); box-shadow: 0 3px 10px rgba(22,163,74,0.25); }
+        .btn.secondary { background: #e5e7eb; color: #374151; }
+        .btn.secondary:hover { background: #d1d5db; }
+
+        .formula-card { text-align: center; }
+        .section-title {
+            font-size: 17px; margin: 0 0 10px; border-left: 5px solid #7c3aed;
+            padding-left: 10px; text-align: left; font-weight: 700; color: #1f2937;
+        }
+
+        /* P(A) 参考行 - 低调普通文本 */
+        .pa-reference {
+            background: #f9fafb; border-radius: 8px; padding: 10px 16px;
+            font-family: "Cambria Math", "Microsoft YaHei", serif;
+            font-size: 14px; color: #6b7280; margin-bottom: 16px;
+            text-align: center; border: 1px solid #e5e7eb;
+        }
+
+        /* 后验概率公式卡片 */
+        .posterior-formulas {
+            display: flex; flex-direction: column; gap: 12px; margin-bottom: 12px;
+        }
+        .posterior-row-item {
+            background: #f5f3ff; border-radius: 10px; padding: 12px 16px;
+            border-left: 5px solid #7c3aed; text-align: left;
+            font-family: "Cambria Math", "Microsoft YaHei", serif;
+            font-size: 15px; line-height: 1.7; color: #1f2937;
+            transition: all 0.35s;
+        }
+        .posterior-row-item .post-label {
+            font-weight: 800; font-size: 16px; color: #7c3aed; margin-right: 6px;
+        }
+        .posterior-row-item .post-formula {
+            color: #7c3aed; font-weight: 600;
+        }
+        .posterior-row-item .post-result {
+            font-weight: 800; color: #b45309; font-size: 17px; margin-left: 8px;
+        }
+        .posterior-row-item.pulse-highlight {
+            animation: pulseTerm 0.7s ease-in-out;
+            box-shadow: 0 0 0 5px rgba(245,158,11,0.35);
+            border-color: #f59e0b;
+            background: #fffdf5;
+        }
+        @keyframes pulseTerm {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.03); }
+        }
+
+        .calc-process {
+            margin-top: 8px; font-size: 16px; font-weight: 700;
+            color: #7c3aed; background: #ede9fe; border-radius: 10px;
+            padding: 10px 16px; min-height: 44px; display: flex;
+            align-items: center; justify-content: center; transition: all 0.3s;
+            border: 2px dashed #a78bfa; text-align: center;
+        }
+        .explain-text {
+            color: var(--muted); font-size: 13px; line-height: 1.7; text-align: center; margin-top: 10px;
+        }
+
+        @media (max-width: 820px) {
+            .main-grid { grid-template-columns: 1fr; gap: 14px; }
+            .canvas-wrap { max-width: 440px; aspect-ratio: 54 / 58; }
+            header h1 { font-size: 22px; }
+            .posterior-row-item { font-size: 13px; padding: 10px 12px; }
+            .posterior-row-item .post-result { font-size: 15px; }
+        }
+        @media (max-width: 480px) {
+            .canvas-wrap { max-width: 340px; aspect-ratio: 54 / 58; }
+            header h1 { font-size: 19px; }
+            .btn { padding: 8px 10px; font-size: 11px; }
+            .posterior-row-item { font-size: 12px; }
+            .posterior-row-item .post-result { font-size: 14px; }
+            .calc-process { font-size: 13px; }
+        }
+    </style>
+</head>
+<body>
+<header>
+    <h1>贝叶斯公式 · 交互演示</h1>
+    <p>已知事件 A 发生后，反推各原因 Bᵢ 的概率 —— 从「先验」到「后验」的信念更新</p>
+</header>
+<main>
+    <div class="card">
+        <div class="main-grid">
+            <div class="canvas-panel">
+                <h3>📐 样本空间 Ω 与条件空间 |A</h3>
+                <div class="canvas-wrap" id="wrapCanvas">
+                    <canvas id="mainCanvas" aria-label="贝叶斯公式条件空间图"></canvas>
+                </div>
+                <div class="legend-row">
+                    <span class="leg-item"><span class="legend-dot" style="background:rgba(91,155,213,0.7);"></span> B₁</span>
+                    <span class="leg-item"><span class="legend-dot" style="background:rgba(91,168,142,0.7);"></span> B₂</span>
+                    <span class="leg-item"><span class="legend-dot" style="background:rgba(176,124,216,0.7);"></span> B₃</span>
+                    <span class="leg-item"><span class="legend-dot" style="background:#e87830;"></span> A∩Bᵢ</span>
+                    <span class="leg-item"><span class="legend-dot" style="background:rgba(245,158,11,0.55);border:2px dashed #c2410c;"></span> 后验占比</span>
+                </div>
+            </div>
+            <div class="slider-panel">
+                <h3>🎚️ 参数调整</h3>
+                <div class="slider-group">
+                    <div class="sg-title">先验概率 P(Bᵢ)</div>
+                    <div class="slider-row"><label>P(B₁)</label><input type="range" id="sliderPB1" min="0" max="100" value="25" step="1" /><span class="val" id="valPB1">0.25</span></div>
+                    <div class="slider-row"><label>P(B₂)</label><input type="range" id="sliderPB2" min="0" max="100" value="30" step="1" /><span class="val" id="valPB2">0.30</span></div>
+                    <div class="slider-row"><label>P(B₃)</label><span style="flex:1;text-align:center;font-weight:700;color:#7c3aed;" id="valPB3">0.45</span><span style="font-size:11px;color:var(--muted);">自动</span></div>
+                </div>
+                <div class="slider-group">
+                    <div class="sg-title">似然度 P(A | Bᵢ)</div>
+                    <div class="slider-row"><label>P(A|B₁)</label><input type="range" id="sliderPAB1" min="0" max="100" value="80" step="1" /><span class="val" id="valPAB1">0.80</span></div>
+                    <div class="slider-row"><label>P(A|B₂)</label><input type="range" id="sliderPAB2" min="0" max="100" value="35" step="1" /><span class="val" id="valPAB2">0.35</span></div>
+                    <div class="slider-row"><label>P(A|B₃)</label><input type="range" id="sliderPAB3" min="0" max="100" value="20" step="1" /><span class="val" id="valPAB3">0.20</span></div>
+                </div>
+                <div class="btn-row">
+                    <button class="btn green" id="btnAnimate">▶ 自动演示</button>
+                    <button class="btn secondary" id="btnReset">↺ 重置默认</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="card formula-card">
+        <div class="section-title">📝 贝叶斯公式 · 后验概率计算</div>
+
+        <!-- P(A) 参考行 - 低调普通文本 -->
+        <div class="pa-reference" id="paReference">
+            P(A) = P(B₁)P(A|B₁) + P(B₂)P(A|B₂) + P(B₃)P(A|B₃) = 0.2000 + 0.1050 + 0.0900 = <span id="paValue">0.3950</span>
+        </div>
+
+        <!-- 后验概率公式三行 -->
+        <div class="posterior-formulas" id="posteriorFormulas">
+            <div class="posterior-row-item" id="postRow1">
+                <span class="post-label">P(B₁|A)</span>
+                <span class="post-formula">= [P(A|B₁)·P(B₁)] / P(A) = (0.80 × 0.25) / 0.3950</span>
+                <span class="post-result">≈ 0.5063</span>
+            </div>
+            <div class="posterior-row-item" id="postRow2">
+                <span class="post-label">P(B₂|A)</span>
+                <span class="post-formula">= [P(A|B₂)·P(B₂)] / P(A) = (0.35 × 0.30) / 0.3950</span>
+                <span class="post-result">≈ 0.2658</span>
+            </div>
+            <div class="posterior-row-item" id="postRow3">
+                <span class="post-label">P(B₃|A)</span>
+                <span class="post-formula">= [P(A|B₃)·P(B₃)] / P(A) = (0.20 × 0.45) / 0.3950</span>
+                <span class="post-result">≈ 0.2278</span>
+            </div>
+        </div>
+
+        <!-- 动画高亮提示 -->
+        <div class="calc-process" id="calcProcess"></div>
+
+        <p class="explain-text">
+            💡 <strong>核心思想：</strong>贝叶斯公式将<strong>先验概率 P(Bᵢ)</strong> 与<strong>似然度 P(A|Bᵢ)</strong> 结合，
+            通过事件 A 的发生来<strong>更新</strong>我们对各原因 Bᵢ 的信念，得到<strong>后验概率 P(Bᵢ|A)</strong>。
+        </p>
+    </div>
+</main>
+<script>
+    (function() {
+        const canvas = document.getElementById('mainCanvas');
+        const ctx = canvas.getContext('2d');
+        const wrapCanvas = document.getElementById('wrapCanvas');
+
+        const sliderPB1 = document.getElementById('sliderPB1');
+        const sliderPB2 = document.getElementById('sliderPB2');
+        const sliderPAB1 = document.getElementById('sliderPAB1');
+        const sliderPAB2 = document.getElementById('sliderPAB2');
+        const sliderPAB3 = document.getElementById('sliderPAB3');
+
+        const valPB1 = document.getElementById('valPB1');
+        const valPB2 = document.getElementById('valPB2');
+        const valPB3 = document.getElementById('valPB3');
+        const valPAB1 = document.getElementById('valPAB1');
+        const valPAB2 = document.getElementById('valPAB2');
+        const valPAB3 = document.getElementById('valPAB3');
+
+        const paReference = document.getElementById('paReference');
+        const paValue = document.getElementById('paValue');
+        const postRow1 = document.getElementById('postRow1');
+        const postRow2 = document.getElementById('postRow2');
+        const postRow3 = document.getElementById('postRow3');
+        const calcProcess = document.getElementById('calcProcess');
+
+        const btnAnimate = document.getElementById('btnAnimate');
+        const btnReset = document.getElementById('btnReset');
+
+        const LOGICAL_W = 540, LOGICAL_H = 580;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+        const omegaX = 40, omegaY = 24, omegaW = LOGICAL_W - 80, omegaH = 150;
+        const condX = 40, condY = 270, condW = LOGICAL_W - 80, condH = 150;
+
+        let pB1 = 0.25, pB2 = 0.30, pB3 = 0.45;
+        let pAB1 = 0.80, pAB2 = 0.35, pAB3 = 0.20;
+        let animStep = -1, animTimer = null, isAnimating = false;
+
+        function resizeCanvas() {
+            const w = wrapCanvas.clientWidth, h = wrapCanvas.clientHeight;
+            const aspect = LOGICAL_W / LOGICAL_H;
+            let cssW, cssH;
+            if (w / h > aspect) { cssH = Math.min(h, LOGICAL_H); cssW = cssH * aspect; }
+            else { cssW = Math.min(w, LOGICAL_W); cssH = cssW / aspect; }
+            canvas.style.width = cssW + 'px'; canvas.style.height = cssH + 'px';
+            const pxW = Math.round(cssW * dpr), pxH = Math.round(cssH * dpr);
+            if (canvas.width !== pxW || canvas.height !== pxH) { canvas.width = pxW; canvas.height = pxH; }
+            return cssW / LOGICAL_W;
+        }
+
+        function draw(scale) {
+            ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+            ctx.setTransform(1, 0, 0, 1, 0, 0);
+            ctx.scale(dpr * scale, dpr * scale);
+            ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+            const w1 = omegaW * pB1, w2 = omegaW * pB2, w3 = omegaW * pB3;
+            const x1 = omegaX, x2 = omegaX + w1, x3 = omegaX + w1 + w2;
+            const cB1 = { r: 91, g: 155, b: 213 }, cB2 = { r: 91, g: 168, b: 142 }, cB3 = { r: 176, g: 124, b: 216 }, cA = { r: 232, g: 120, b: 48 };
+
+            function roundedRect(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();}
+            ctx.fillStyle='rgba(0,0,0,0.02)';roundedRect(ctx,omegaX,omegaY,omegaW,omegaH,10);ctx.fill();
+            ctx.strokeStyle='rgba(0,0,0,0.25)';ctx.lineWidth=2.2;ctx.setLineDash([6,3]);roundedRect(ctx,omegaX,omegaY,omegaW,omegaH,10);ctx.stroke();ctx.setLineDash([]);
+
+            const a1=(animStep===-1||animStep===0||animStep===3)?0.55:0.18;
+            ctx.fillStyle=`rgba(${cB1.r},${cB1.g},${cB1.b},${a1})`;ctx.fillRect(x1,omegaY,w1,omegaH);ctx.strokeStyle=`rgba(${cB1.r},${cB1.g},${cB1.b},0.7)`;ctx.lineWidth=2;ctx.strokeRect(x1,omegaY,w1,omegaH);
+            const a2=(animStep===-1||animStep===1||animStep===3)?0.55:0.18;
+            ctx.fillStyle=`rgba(${cB2.r},${cB2.g},${cB2.b},${a2})`;ctx.fillRect(x2,omegaY,w2,omegaH);ctx.strokeStyle=`rgba(${cB2.r},${cB2.g},${cB2.b},0.7)`;ctx.lineWidth=2;ctx.strokeRect(x2,omegaY,w2,omegaH);
+            const a3=(animStep===-1||animStep===2||animStep===3)?0.55:0.18;
+            ctx.fillStyle=`rgba(${cB3.r},${cB3.g},${cB3.b},${a3})`;ctx.fillRect(x3,omegaY,w3,omegaH);ctx.strokeStyle=`rgba(${cB3.r},${cB3.g},${cB3.b},0.7)`;ctx.lineWidth=2;ctx.strokeRect(x3,omegaY,w3,omegaH);
+
+            const hA1=omegaH*pAB1,yA1=omegaY+omegaH-hA1,ha1=(animStep===-1||animStep===0||animStep===3)?0.75:0.25;
+            ctx.fillStyle=`rgba(${cA.r},${cA.g},${cA.b},${ha1})`;ctx.fillRect(x1+3,yA1,w1-6,hA1-3);
+            if(animStep===0||(animStep===3&&pAB1>0.02)){ctx.strokeStyle='#c2410c';ctx.lineWidth=2.5;ctx.strokeRect(x1+3,yA1,w1-6,hA1-3);}
+            const hA2=omegaH*pAB2,yA2=omegaY+omegaH-hA2,ha2=(animStep===-1||animStep===1||animStep===3)?0.75:0.25;
+            ctx.fillStyle=`rgba(${cA.r},${cA.g},${cA.b},${ha2})`;ctx.fillRect(x2+3,yA2,w2-6,hA2-3);
+            if(animStep===1||(animStep===3&&pAB2>0.02)){ctx.strokeStyle='#c2410c';ctx.lineWidth=2.5;ctx.strokeRect(x2+3,yA2,w2-6,hA2-3);}
+            const hA3=omegaH*pAB3,yA3=omegaY+omegaH-hA3,ha3=(animStep===-1||animStep===2||animStep===3)?0.75:0.25;
+            ctx.fillStyle=`rgba(${cA.r},${cA.g},${cA.b},${ha3})`;ctx.fillRect(x3+3,yA3,w3-6,hA3-3);
+            if(animStep===2||(animStep===3&&pAB3>0.02)){ctx.strokeStyle='#c2410c';ctx.lineWidth=2.5;ctx.strokeRect(x3+3,yA3,w3-6,hA3-3);}
+
+            ctx.fillStyle='#1f2937';ctx.font='bold 16px "Microsoft YaHei", Arial, sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
+            ctx.fillText('Ω（样本空间）',omegaX+10,omegaY+6);
+            ctx.fillStyle='#c2410c';ctx.font='italic 13px "Microsoft YaHei", Arial, sans-serif';ctx.textAlign='right';
+            ctx.fillText('事件 A（橙色区域）',omegaX+omegaW-8,omegaY+6);
+            const labelY=omegaY+omegaH+12;ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';ctx.textAlign='center';
+            if(w1>45){ctx.fillStyle='#1a4a7a';ctx.fillText('B₁',x1+w1/2,labelY);ctx.font='12px "Microsoft YaHei", Arial, sans-serif';ctx.fillText('P='+pB1.toFixed(2),x1+w1/2,labelY+18);ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';}
+            if(w2>45){ctx.fillStyle='#1a5a40';ctx.fillText('B₂',x2+w2/2,labelY);ctx.font='12px "Microsoft YaHei", Arial, sans-serif';ctx.fillText('P='+pB2.toFixed(2),x2+w2/2,labelY+18);ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';}
+            if(w3>45){ctx.fillStyle='#4a2080';ctx.fillText('B₃',x3+w3/2,labelY);ctx.font='12px "Microsoft YaHei", Arial, sans-serif';ctx.fillText('P='+pB3.toFixed(2),x3+w3/2,labelY+18);ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';}
+
+            const afX=omegaX+omegaW/2,afY=labelY+36,atX=condX+condW/2,atY=condY-10;
+            ctx.save();const dx=atX-afX,dy=atY-afY,len=Math.sqrt(dx*dx+dy*dy);if(len>1){const ux=dx/len,uy=dy/len,as=10;ctx.strokeStyle='#7c3aed';ctx.globalAlpha=animStep===3?1:0.65;ctx.lineWidth=2.5;ctx.beginPath();ctx.moveTo(afX,afY);ctx.lineTo(atX,atY);ctx.stroke();ctx.beginPath();ctx.moveTo(atX,atY);ctx.lineTo(atX-as*ux+as*0.4*uy,atY-as*uy-as*0.4*ux);ctx.lineTo(atX-as*ux-as*0.4*uy,atY-as*uy+as*0.4*ux);ctx.closePath();ctx.fillStyle='#7c3aed';ctx.fill();}ctx.restore();
+            ctx.fillStyle='#7c3aed';ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';ctx.textAlign='left';ctx.textBaseline='middle';
+            ctx.fillText('条件化于 A',afX+55,(afY+atY)/2-10);ctx.fillText('（ |A ）',afX+55,(afY+atY)/2+12);
+
+            ctx.fillStyle='rgba(255,248,240,0.6)';roundedRect(ctx,condX,condY,condW,condH,10);ctx.fill();
+            ctx.strokeStyle=`rgba(200,100,30,${(animStep===-1||animStep===3)?0.9:0.5})`;ctx.lineWidth=2.8;roundedRect(ctx,condX,condY,condW,condH,10);ctx.stroke();
+            ctx.fillStyle='#c2410c';ctx.font='bold 16px "Microsoft YaHei", Arial, sans-serif';ctx.textAlign='left';ctx.textBaseline='top';
+            ctx.fillText('|A（条件空间：已知 A 发生）',condX+12,condY+8);
+
+            const totalPA=pB1*pAB1+pB2*pAB2+pB3*pAB3,eps=1e-9,safePA=totalPA<eps?eps:totalPA;
+            const post1=pB1*pAB1/safePA,post2=pB2*pAB2/safePA,post3=pB3*pAB3/safePA,sum=post1+post2+post3;
+            const p1n=post1/(sum<eps?1:sum),p2n=post2/(sum<eps?1:sum),p3n=post3/(sum<eps?1:sum);
+            const cw1=condW*p1n,cw2=condW*p2n,cw3=condW*p3n,cx1=condX,cx2=condX+cw1,cx3=condX+cw1+cw2,cInnerY=condY+36,cInnerH=condH-46;
+            const pa1=(animStep===-1||animStep===0||animStep===3)?0.65:0.2,pa2=(animStep===-1||animStep===1||animStep===3)?0.65:0.2,pa3=(animStep===-1||animStep===2||animStep===3)?0.65:0.2;
+            if(cw1>2){ctx.fillStyle=`rgba(${cB1.r},${cB1.g},${cB1.b},${pa1})`;ctx.fillRect(cx1+2,cInnerY,Math.max(cw1-3,1),cInnerH);ctx.strokeStyle=`rgba(${cB1.r},${cB1.g},${cB1.b},0.85)`;ctx.lineWidth=2.2;ctx.strokeRect(cx1+2,cInnerY,Math.max(cw1-3,1),cInnerH);}
+            if(cw2>2){ctx.fillStyle=`rgba(${cB2.r},${cB2.g},${cB2.b},${pa2})`;ctx.fillRect(cx2+1,cInnerY,Math.max(cw2-2,1),cInnerH);ctx.strokeStyle=`rgba(${cB2.r},${cB2.g},${cB2.b},0.85)`;ctx.lineWidth=2.2;ctx.strokeRect(cx2+1,cInnerY,Math.max(cw2-2,1),cInnerH);}
+            if(cw3>2){ctx.fillStyle=`rgba(${cB3.r},${cB3.g},${cB3.b},${pa3})`;ctx.fillRect(cx3+1,cInnerY,Math.max(cw3-2,1),cInnerH);ctx.strokeStyle=`rgba(${cB3.r},${cB3.g},${cB3.b},0.85)`;ctx.lineWidth=2.2;ctx.strokeRect(cx3+1,cInnerY,Math.max(cw3-2,1),cInnerH);}
+            const plY=cInnerY+cInnerH+10;ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';ctx.textAlign='center';
+            if(cw1>50){ctx.fillStyle='#1a4a7a';ctx.fillText('B₁|A',cx1+cw1/2,plY);ctx.font='12px "Microsoft YaHei", Arial, sans-serif';ctx.fillText((p1n*100).toFixed(1)+'%',cx1+cw1/2,plY+18);ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';}
+            if(cw2>50){ctx.fillStyle='#1a5a40';ctx.fillText('B₂|A',cx2+cw2/2,plY);ctx.font='12px "Microsoft YaHei", Arial, sans-serif';ctx.fillText((p2n*100).toFixed(1)+'%',cx2+cw2/2,plY+18);ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';}
+            if(cw3>50){ctx.fillStyle='#4a2080';ctx.fillText('B₃|A',cx3+cw3/2,plY);ctx.font='12px "Microsoft YaHei", Arial, sans-serif';ctx.fillText((p3n*100).toFixed(1)+'%',cx3+cw3/2,plY+18);ctx.font='bold 14px "Microsoft YaHei", Arial, sans-serif';}
+            ctx.fillStyle='#6b7280';ctx.font='italic 13px "Microsoft YaHei", Arial, sans-serif';ctx.textAlign='center';
+            ctx.fillText('条件空间 |A 中，各区域宽度 ∝ 后验概率 P(Bᵢ|A)  ·  宽度之和 = 100%',LOGICAL_W/2,condY+condH+50);
+            if(totalPA<0.001){ctx.fillStyle='rgba(220,38,38,0.85)';ctx.font='bold 16px "Microsoft YaHei", Arial, sans-serif';ctx.fillText('⚠ P(A) ≈ 0，后验概率无定义',LOGICAL_W/2,condY+condH/2);}
+        }
+
+        function updateFormulas(totalPA, pAB1, pB1, pAB2, pB2, pAB3, pB3) {
+            const c1=pB1*pAB1,c2=pB2*pAB2,c3=pB3*pAB3,total=c1+c2+c3;
+            paReference.innerHTML = `P(A) = P(B₁)P(A|B₁) + P(B₂)P(A|B₂) + P(B₃)P(A|B₃) = ${c1.toFixed(4)} + ${c2.toFixed(4)} + ${c3.toFixed(4)} = <span id="paValue">${total.toFixed(4)}</span>`;
+            const eps=1e-9,safePA=total<eps?eps:total;
+            const p1=c1/safePA,p2=c2/safePA,p3=c3/safePA,sum=p1+p2+p3;
+            const r1=p1/(sum<eps?1:sum),r2=p2/(sum<eps?1:sum),r3=p3/(sum<eps?1:sum);
+            if(total<eps){
+                postRow1.querySelector('.post-formula').textContent='= [P(A|B₁)·P(B₁)] / P(A)  无定义';postRow1.querySelector('.post-result').textContent='';
+                postRow2.querySelector('.post-formula').textContent='= [P(A|B₂)·P(B₂)] / P(A)  无定义';postRow2.querySelector('.post-result').textContent='';
+                postRow3.querySelector('.post-formula').textContent='= [P(A|B₃)·P(B₃)] / P(A)  无定义';postRow3.querySelector('.post-result').textContent='';
+            }else{
+                postRow1.querySelector('.post-formula').innerHTML=`= [P(A|B₁)·P(B₁)] / P(A) = (${pAB1.toFixed(2)} × ${pB1.toFixed(2)}) / ${total.toFixed(4)}`;
+                postRow1.querySelector('.post-result').textContent=`≈ ${r1.toFixed(4)}`;
+                postRow2.querySelector('.post-formula').innerHTML=`= [P(A|B₂)·P(B₂)] / P(A) = (${pAB2.toFixed(2)} × ${pB2.toFixed(2)}) / ${total.toFixed(4)}`;
+                postRow2.querySelector('.post-result').textContent=`≈ ${r2.toFixed(4)}`;
+                postRow3.querySelector('.post-formula').innerHTML=`= [P(A|B₃)·P(B₃)] / P(A) = (${pAB3.toFixed(2)} × ${pB3.toFixed(2)}) / ${total.toFixed(4)}`;
+                postRow3.querySelector('.post-result').textContent=`≈ ${r3.toFixed(4)}`;
+            }
+        }
+
+        function updateAll(triggeredBySlider) {
+            let rb1=parseInt(sliderPB1.value)/100,rb2=parseInt(sliderPB2.value)/100;
+            const ra1=parseInt(sliderPAB1.value)/100,ra2=parseInt(sliderPAB2.value)/100,ra3=parseInt(sliderPAB3.value)/100;
+            if(rb1+rb2>1.0){if(triggeredBySlider==='pb1'){rb2=Math.max(0,1.0-rb1);sliderPB2.value=Math.round(rb2*100);}else if(triggeredBySlider==='pb2'){rb1=Math.max(0,1.0-rb2);sliderPB1.value=Math.round(rb1*100);}else{rb2=1.0-rb1;sliderPB2.value=Math.round(rb2*100);}}
+            const rb3=Math.max(0,1-rb1-rb2);
+            pB1=rb1;pB2=rb2;pB3=rb3;pAB1=ra1;pAB2=ra2;pAB3=ra3;
+            valPB1.textContent=pB1.toFixed(2);valPB2.textContent=pB2.toFixed(2);valPB3.textContent=pB3.toFixed(2);
+            valPAB1.textContent=pAB1.toFixed(2);valPAB2.textContent=pAB2.toFixed(2);valPAB3.textContent=pAB3.toFixed(2);
+            updateFormulas(pB1*pAB1+pB2*pAB2+pB3*pAB3,pAB1,pB1,pAB2,pB2,pAB3,pB3);
+            if(!isAnimating) calcProcess.innerHTML='';
+            const maxPB2=Math.max(0,Math.round((1.0-pB1)*100));sliderPB2.max=maxPB2;
+            if(parseInt(sliderPB2.value)>maxPB2) sliderPB2.value=maxPB2;
+            draw(resizeCanvas());
+        }
+
+        function stopAnimation() {
+            if(animTimer) clearTimeout(animTimer); animTimer=null; isAnimating=false; animStep=-1;
+            btnAnimate.textContent='▶ 自动演示';btnAnimate.classList.remove('secondary');btnAnimate.classList.add('green');
+            postRow1.classList.remove('pulse-highlight');postRow2.classList.remove('pulse-highlight');postRow3.classList.remove('pulse-highlight');
+            calcProcess.innerHTML='';
+        }
+
+        function startAnimation() {
+            if(isAnimating){stopAnimation();updateAll();return;}
+            isAnimating=true;btnAnimate.textContent='⏹ 停止';btnAnimate.classList.remove('green');btnAnimate.classList.add('secondary');
+            const c1=pB1*pAB1,c2=pB2*pAB2,c3=pB3*pAB3,total=c1+c2+c3,safePA=total<1e-9?1e-9:total;
+            const r1=c1/safePA,r2=c2/safePA,r3=c3/safePA,sum=r1+r2+r3,pr1=r1/(sum<1e-9?1:sum),pr2=r2/(sum<1e-9?1:sum),pr3=r3/(sum<1e-9?1:sum);
+            const steps=[
+                {step:0,row:postRow1,html:`计算 <strong>P(B₁|A)</strong> = [P(A|B₁)·P(B₁)] / P(A) = (${pAB1.toFixed(2)}×${pB1.toFixed(2)})/${safePA.toFixed(4)} = <strong style="color:#b45309;">${pr1.toFixed(4)}</strong>`,delay:500},
+                {step:1,row:postRow2,html:`计算 <strong>P(B₂|A)</strong> = [P(A|B₂)·P(B₂)] / P(A) = (${pAB2.toFixed(2)}×${pB2.toFixed(2)})/${safePA.toFixed(4)} = <strong style="color:#b45309;">${pr2.toFixed(4)}</strong>`,delay:1800},
+                {step:2,row:postRow3,html:`计算 <strong>P(B₃|A)</strong> = [P(A|B₃)·P(B₃)] / P(A) = (${pAB3.toFixed(2)}×${pB3.toFixed(2)})/${safePA.toFixed(4)} = <strong style="color:#b45309;">${pr3.toFixed(4)}</strong>`,delay:1800},
+                {step:3,row:null,html:`✅ 后验概率更新完成：P(B₁|A)=${pr1.toFixed(4)}，P(B₂|A)=${pr2.toFixed(4)}，P(B₃|A)=${pr3.toFixed(4)}`,delay:2000}
+            ];
+            let idx=0;
+            function run(){if(!isAnimating)return;if(idx>=steps.length){idx=0;postRow1.classList.remove('pulse-highlight');postRow2.classList.remove('pulse-highlight');postRow3.classList.remove('pulse-highlight');calcProcess.innerHTML='';animStep=-1;updateAll();animTimer=setTimeout(()=>run(),600);return;}
+                const s=steps[idx];postRow1.classList.remove('pulse-highlight');postRow2.classList.remove('pulse-highlight');postRow3.classList.remove('pulse-highlight');
+                animStep=s.step;if(s.row)s.row.classList.add('pulse-highlight');calcProcess.innerHTML=s.html;updateAll();idx++;animTimer=setTimeout(()=>run(),s.delay);}
+            animTimer=setTimeout(()=>run(),200);
+        }
+
+        sliderPB1.addEventListener('input',()=>updateAll('pb1'));sliderPB2.addEventListener('input',()=>updateAll('pb2'));
+        sliderPAB1.addEventListener('input',()=>updateAll());sliderPAB2.addEventListener('input',()=>updateAll());sliderPAB3.addEventListener('input',()=>updateAll());
+        btnAnimate.addEventListener('click',startAnimation);
+        btnReset.addEventListener('click',()=>{stopAnimation();sliderPB1.value=25;sliderPB2.value=30;sliderPAB1.value=80;sliderPAB2.value=35;sliderPAB3.value=20;sliderPB2.max=75;updateAll();});
+        let resizeTimer;window.addEventListener('resize',()=>{clearTimeout(resizeTimer);resizeTimer=setTimeout(()=>updateAll(),120);});
+        sliderPB2.max=75;updateAll();
+    })();
+</script>
+</body>
+</html>

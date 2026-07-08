@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>连续型随机变量 · 概率密度函数 (PDF) 交互演示</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --blue: #2563eb;
+      --blue-light: #5b9bd5;
+      --orange: #e8915c;
+      --purple: #7c3aed;
+      --purple-light: #b07cd8;
+      --green: #16a34a;
+      --green-light: #5cb878;
+      --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+      --radius: 14px;
+      --transition: 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      margin: 0;
+      font-family: "Microsoft YaHei", "PingFang SC", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    header {
+      padding: 22px 28px;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      color: white;
+      position: relative;
+      overflow: hidden;
+    }
+    header::after {
+      content: '';
+      position: absolute;
+      top: -40px;
+      right: -30px;
+      width: 140px;
+      height: 140px;
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    header h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      position: relative;
+      z-index: 1;
+      letter-spacing: 0.03em;
+    }
+    header p {
+      margin: 0;
+      opacity: .9;
+      font-size: 14px;
+      position: relative;
+      z-index: 1;
+      letter-spacing: 0.02em;
+    }
+
+    main {
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 16px;
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      box-shadow: var(--shadow);
+      border: 1px solid #eef1f5;
+    }
+
+    h2 {
+      font-size: 17px;
+      margin: 0 0 12px;
+      border-left: 5px solid var(--blue);
+      padding-left: 10px;
+      color: var(--text);
+      letter-spacing: 0.03em;
+    }
+    h3 {
+      font-size: 14px;
+      margin: 14px 0 6px;
+      color: #4b5563;
+      letter-spacing: 0.02em;
+      font-weight: 600;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 6px;
+    }
+    .btn {
+      display: flex;
+      align-items: flex-start;
+      padding: 14px 16px 14px 18px;
+      border-radius: 14px;
+      border: 1.5px solid var(--line);
+      background: var(--card);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 0.95rem;
+      font-family: inherit;
+      font-weight: 500;
+      transition: all var(--transition);
+      letter-spacing: 0.02em;
+      user-select: none;
+      position: relative;
+      overflow: hidden;
+    }
+    .btn::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 5px;
+      height: 100%;
+      background: transparent;
+      transition: background var(--transition);
+      border-radius: 0 4px 4px 0;
+    }
+    .btn:hover {
+      border-color: #9ca3af;
+      background: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+    }
+    .btn.active {
+      border-color: var(--blue);
+      background: #eef2ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.08);
+      transform: translateY(0);
+    }
+    .btn.active::before {
+      background: var(--blue);
+    }
+    .btn .dist-label {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .btn .dist-label .dist-name {
+      font-weight: 600;
+      line-height: 1.3;
+    }
+    .btn .dist-label .dist-desc {
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 400;
+      letter-spacing: 0.02em;
+      white-space: normal;
+    }
+    .btn.active .dist-label .dist-desc {
+      color: #4b5563;
+    }
+
+    .slider-group {
+      margin: 6px 0 2px;
+    }
+    .slider-group label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      color: #4b5563;
+      margin-bottom: 3px;
+      letter-spacing: 0.02em;
+      font-weight: 500;
+    }
+    .slider-group label .param-val {
+      font-weight: 700;
+      color: #1e3a8a;
+      background: #eef2ff;
+      padding: 2px 10px;
+      border-radius: 12px;
+      font-size: 0.8rem;
+      min-width: 38px;
+      text-align: center;
+      transition: all var(--transition);
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 7px;
+      border-radius: 10px;
+      background: #e5e7eb;
+      outline: none;
+      cursor: pointer;
+      margin: 4px 0 10px;
+      transition: background var(--transition);
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: #ffffff;
+      border: 2.5px solid var(--blue);
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+      transition: all var(--transition);
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      border-color: #1d4ed8;
+      box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+      transform: scale(1.05);
+    }
+
+    .stats-box {
+      margin-top: 10px;
+      padding: 12px 14px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 0.82rem;
+      color: #374151;
+      line-height: 1.8;
+      letter-spacing: 0.02em;
+    }
+    .stats-box .stat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .stats-box .stat-label {
+      color: var(--muted);
+      font-size: 0.78rem;
+    }
+    .stats-box .stat-value {
+      font-weight: 700;
+      color: #1e3a8a;
+      font-family: "Consolas", "Menlo", "SF Mono", monospace;
+      font-size: 0.85rem;
+    }
+
+    .auto-btn {
+      margin-top: 12px;
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      border: 1.5px dashed #c4b5fd;
+      background: #faf5ff;
+      color: #6d28d9;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-family: inherit;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      transition: all var(--transition);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+    }
+    .auto-btn:hover {
+      background: #f3e8ff;
+      border-color: #a78bfa;
+    }
+    .auto-btn.running {
+      background: #fef2f2;
+      border-color: #fca5a5;
+      color: #dc2626;
+      animation: pulse-btn 1.5s ease-in-out infinite;
+    }
+    @keyframes pulse-btn {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.25); }
+      50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); }
+    }
+
+    .canvas-container {
+      position: relative;
+      background: #ffffff;
+      border-radius: var(--radius);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      min-height: 420px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .canvas-container canvas {
+      display: block;
+      max-width: 100%;
+      max-height: 100%;
+      border-radius: var(--radius);
+    }
+    .canvas-hint {
+      position: absolute;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 0.7rem;
+      color: #8899aa;
+      pointer-events: none;
+      letter-spacing: 0.03em;
+      opacity: 0.65;
+      transition: opacity 0.5s;
+      white-space: nowrap;
+    }
+
+    .info-bar {
+      margin-top: 12px;
+      padding: 10px 16px;
+      background: #f9fafb;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      font-size: 0.84rem;
+      color: var(--text);
+      letter-spacing: 0.03em;
+      min-height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .info-bar .highlight-text {
+      color: #1e3a8a;
+      font-weight: 700;
+    }
+    .info-bar .formula {
+      font-family: "Consolas", "Menlo", "SF Mono", monospace;
+      background: rgba(0, 0, 0, 0.04);
+      padding: 3px 9px;
+      border-radius: 5px;
+      font-size: 0.8rem;
+      color: #444;
+      letter-spacing: 0.01em;
+    }
+
+    @media (max-width: 820px) {
+      main {
+        grid-template-columns: 1fr;
+        gap: 12px;
+        padding: 10px;
+      }
+      .btn-group {
+        flex-direction: row;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .btn {
+        padding: 10px 12px;
+        font-size: 0.8rem;
+        flex: 1 1 calc(50% - 6px);
+      }
+      .btn .dist-label .dist-desc { font-size: 0.65rem; }
+      .canvas-container { min-height: 300px; }
+      header h1 { font-size: 21px; }
+      header p { font-size: 12px; }
+      .stats-box { font-size: 0.75rem; padding: 10px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>连续型随机变量 · 概率密度函数 (PDF)</h1>
+    <p>均匀分布 · 高斯分布（正态）· 指数分布 — 可调参数，标识数字特征</p>
+  </header>
+
+  <main>
+    <section class="card" id="controlPanel">
+      <h2>选择分布</h2>
+      <div class="btn-group" id="btnGroup">
+        <button class="btn active" data-dist="uniform">
+          <div class="dist-label">
+            <span class="dist-name">均匀分布</span>
+            <span class="dist-desc">区间内概率密度恒定</span>
+          </div>
+        </button>
+        <button class="btn" data-dist="gaussian">
+          <div class="dist-label">
+            <span class="dist-name">高斯分布（正态）</span>
+            <span class="dist-desc">钟形曲线，自然界常见</span>
+          </div>
+        </button>
+        <button class="btn" data-dist="exponential">
+          <div class="dist-label">
+            <span class="dist-name">指数分布</span>
+            <span class="dist-desc">无记忆性，寿命模型</span>
+          </div>
+        </button>
+      </div>
+
+      <div id="paramsUniform" class="slider-params">
+        <h3>📐 参数设置</h3>
+        <div class="slider-group">
+          <label>左端点 <em>a</em> <span class="param-val" id="valUniformA">0.00</span></label>
+          <input type="range" id="sliderUniformA" min="-5" max="4" value="0" step="0.1" />
+        </div>
+        <div class="slider-group">
+          <label>右端点 <em>b</em> <span class="param-val" id="valUniformB">1.00</span></label>
+          <input type="range" id="sliderUniformB" min="0.2" max="8" value="1" step="0.1" />
+        </div>
+        <div style="font-size:0.7rem; color:#6b7280; margin-top:4px;">提示：左端点 a 始终小于右端点 b</div>
+      </div>
+
+      <div id="paramsGaussian" class="slider-params" style="display:none;">
+        <h3>📐 参数设置</h3>
+        <div class="slider-group">
+          <label>期望 <em>μ</em> <span class="param-val" id="valGaussianMu">0.00</span></label>
+          <input type="range" id="sliderGaussianMu" min="-4" max="4" value="0" step="0.1" />
+        </div>
+        <div class="slider-group">
+          <label>标准差 <em>σ</em> <span class="param-val" id="valGaussianSigma">1.00</span></label>
+          <input type="range" id="sliderGaussianSigma" min="0.3" max="3" value="1" step="0.1" />
+        </div>
+      </div>
+
+      <div id="paramsExponential" class="slider-params" style="display:none;">
+        <h3>📐 参数设置</h3>
+        <div class="slider-group">
+          <label>速率 <em>λ</em> <span class="param-val" id="valExponentialLam">1.00</span></label>
+          <input type="range" id="sliderExponentialLam" min="0.2" max="5" value="1" step="0.1" />
+        </div>
+      </div>
+
+      <div class="stats-box" id="statsBox">
+        <div class="stat-row"><span class="stat-label">期望 E[X]</span><span class="stat-value" id="statExpect">0.50</span></div>
+        <div class="stat-row"><span class="stat-label">方差 Var[X]</span><span class="stat-value" id="statVariance">0.08</span></div>
+        <div class="stat-row"><span class="stat-label">标准差 σ</span><span class="stat-value" id="statStd">0.29</span></div>
+      </div>
+
+      <button class="auto-btn" id="autoDemoBtn">
+        ▶ 自动演示（动图）
+      </button>
+    </section>
+
+    <section class="card">
+      <div class="canvas-container" id="canvasContainer">
+        <canvas id="pdfCanvas" aria-label="概率密度函数交互画布"></canvas>
+        <span class="canvas-hint" id="canvasHint">拖动滑块调整参数 · 虚线标记期望值</span>
+      </div>
+      <div class="info-bar" id="infoBar">
+        <span>当前分布：</span>
+        <span class="highlight-text" id="infoDistName">均匀分布 Uniform(0.00, 1.00)</span>
+        <span class="formula" id="infoFormula">f(x) = 1/(b-a),  a ≤ x ≤ b</span>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function() {
+      const canvas = document.getElementById('pdfCanvas');
+      const ctx = canvas.getContext('2d');
+      const canvasContainer = document.getElementById('canvasContainer');
+      const canvasHint = document.getElementById('canvasHint');
+      const btnGroup = document.getElementById('btnGroup');
+      const infoDistName = document.getElementById('infoDistName');
+      const infoFormula = document.getElementById('infoFormula');
+      const statExpect = document.getElementById('statExpect');
+      const statVariance = document.getElementById('statVariance');
+      const statStd = document.getElementById('statStd');
+      const autoDemoBtn = document.getElementById('autoDemoBtn');
+      const allBtns = btnGroup.querySelectorAll('.btn');
+
+      const LOGICAL_W = 640;
+      const LOGICAL_H = 430;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+      let scaleFactor = 1;
+
+      const plotMargin = { top: 48, right: 30, bottom: 55, left: 55 };
+      const plotLeft = plotMargin.left;
+      const plotRight = LOGICAL_W - plotMargin.right;
+      const plotTop = plotMargin.top;
+      const plotBottom = LOGICAL_H - plotMargin.bottom;
+      const plotWidth = plotRight - plotLeft;
+      const plotHeight = plotBottom - plotTop;
+
+      let currentDist = 'uniform';
+      let isAutoDemo = false;
+      let autoDemoTime = 0;
+      let animId = null;
+
+      let targetParams = {
+        uniform: { a: 0.0, b: 1.0 },
+        gaussian: { mu: 0.0, sigma: 1.0 },
+        exponential: { lam: 1.0 }
+      };
+      let displayParams = {
+        uniform: { a: 0.0, b: 1.0 },
+        gaussian: { mu: 0.0, sigma: 1.0 },
+        exponential: { lam: 1.0 }
+      };
+
+      // 保证均匀分布 a < b 的辅助函数
+      function enforceUniformAB(targetUniform) {
+        if (targetUniform.a >= targetUniform.b) {
+          // 优先调整 b，若 b 到达上限则调整 a
+          const minB = targetUniform.a + 0.1;
+          if (minB <= 8) {
+            targetUniform.b = Math.min(8, minB);
+          } else {
+            targetUniform.a = targetUniform.b - 0.1;
+            if (targetUniform.a < -5) targetUniform.a = -5;
+          }
+        }
+      }
+
+      const distMeta = {
+        uniform: {
+          name: '均匀分布',
+          fullName: (p) => `均匀分布 Uniform(${p.a.toFixed(2)}, ${p.b.toFixed(2)})`,
+          formula: 'f(x) = 1/(b-a),  a ≤ x ≤ b',
+          color: '#5b9bd5',
+          colorFill: 'rgba(91,155,213,0.28)',
+          colorStroke: 'rgba(91,155,213,0.9)',
+          expect: (p) => (p.a + p.b) / 2,
+          variance: (p) => (p.b - p.a) ** 2 / 12,
+          getXRange: (p) => ({ xMin: p.a - 0.2*(p.b-p.a), xMax: p.b + 0.2*(p.b-p.a) }),
+          getMaxDensity: (p) => 1 / (p.b - p.a),
+          evaluate: (x, p) => (x >= p.a && x <= p.b) ? 1/(p.b-p.a) : 0,
+        },
+        gaussian: {
+          name: '高斯分布（正态）',
+          fullName: (p) => `高斯分布 N(${p.mu.toFixed(2)}, ${p.sigma.toFixed(2)}²)`,
+          formula: 'f(x) = (1/(σ√2π)) exp(-(x-μ)²/(2σ²))',
+          color: '#b07cd8',
+          colorFill: 'rgba(176,124,216,0.28)',
+          colorStroke: 'rgba(176,124,216,0.9)',
+          expect: (p) => p.mu,
+          variance: (p) => p.sigma ** 2,
+          getXRange: (p) => ({ xMin: p.mu - 4*p.sigma, xMax: p.mu + 4*p.sigma }),
+          getMaxDensity: (p) => 1 / (Math.sqrt(2*Math.PI) * p.sigma),
+          evaluate: (x, p) => {
+            const z = (x - p.mu) / p.sigma;
+            return Math.exp(-0.5*z*z) / (Math.sqrt(2*Math.PI) * p.sigma);
+          },
+        },
+        exponential: {
+          name: '指数分布',
+          fullName: (p) => `指数分布 Exp(λ=${p.lam.toFixed(2)})`,
+          formula: 'f(x) = λ e⁻λˣ,  x ≥ 0',
+          color: '#e8915c',
+          colorFill: 'rgba(232,145,92,0.28)',
+          colorStroke: 'rgba(232,145,92,0.9)',
+          expect: (p) => 1 / p.lam,
+          variance: (p) => 1 / (p.lam ** 2),
+          getXRange: (p) => ({ xMin: 0, xMax: 6 / p.lam }),
+          getMaxDensity: (p) => p.lam,
+          evaluate: (x, p) => (x >= 0) ? p.lam * Math.exp(-p.lam * x) : 0,
+        },
+      };
+
+      function lerp(a, b, t) { return a + (b - a) * t; }
+      function easeInOutCubic(t) { return t < 0.5 ? 4*t*t*t : 1 - Math.pow(-2*t+2, 3)/2; }
+
+      function resizeCanvas() {
+        const containerWidth = canvasContainer.clientWidth;
+        const containerHeight = canvasContainer.clientHeight;
+        const aspectRatio = LOGICAL_W / LOGICAL_H;
+        let cssWidth, cssHeight;
+        if (containerWidth / containerHeight > aspectRatio) {
+          cssHeight = Math.min(containerHeight - 8, LOGICAL_H);
+          cssWidth = cssHeight * aspectRatio;
+        } else {
+          cssWidth = Math.min(containerWidth - 8, LOGICAL_W);
+          cssHeight = cssWidth / aspectRatio;
+        }
+        canvas.style.width = cssWidth + 'px';
+        canvas.style.height = cssHeight + 'px';
+        const pixelWidth = Math.round(cssWidth * dpr);
+        const pixelHeight = Math.round(cssHeight * dpr);
+        if (canvas.width !== pixelWidth || canvas.height !== pixelHeight) {
+          canvas.width = pixelWidth;
+          canvas.height = pixelHeight;
+        }
+        scaleFactor = cssWidth / LOGICAL_W;
+      }
+
+      function setupTransform() {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr * scaleFactor, dpr * scaleFactor);
+      }
+
+      function getDisplayParams() {
+        const dp = displayParams[currentDist];
+        if (currentDist === 'uniform') return { a: dp.a, b: dp.b };
+        if (currentDist === 'gaussian') return { mu: dp.mu, sigma: dp.sigma };
+        if (currentDist === 'exponential') return { lam: dp.lam };
+        return dp;
+      }
+
+      function draw() {
+        ctx.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+        setupTransform();
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+        const meta = distMeta[currentDist];
+        const dp = getDisplayParams();
+        const xRange = meta.getXRange(dp);
+        const expectVal = meta.expect(dp);
+        const maxDensity = meta.getMaxDensity(dp) * 1.15;
+        const NUM_SAMPLES = 400;
+
+        ctx.fillStyle = '#fafbfc';
+        ctx.beginPath();
+        ctx.roundRect(plotLeft, plotTop, plotWidth, plotHeight, 6);
+        ctx.fill();
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(plotLeft, plotTop, plotWidth, plotHeight, 6);
+        ctx.stroke();
+
+        const gridLines = 5;
+        ctx.strokeStyle = '#eef0f3';
+        ctx.lineWidth = 0.8;
+        ctx.setLineDash([4,5]);
+        for (let i = 0; i <= gridLines; i++) {
+          const y = plotBottom - (i/gridLines) * plotHeight;
+          ctx.beginPath();
+          ctx.moveTo(plotLeft, y);
+          ctx.lineTo(plotRight, y);
+          ctx.stroke();
+        }
+        ctx.setLineDash([]);
+
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '11px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+        for (let i = 0; i <= gridLines; i++) {
+          const y = plotBottom - (i/gridLines) * plotHeight;
+          const val = (i/gridLines) * maxDensity;
+          ctx.fillText(val.toFixed(2), plotLeft - 8, y);
+        }
+        ctx.fillText('0', plotLeft - 8, plotBottom);
+        ctx.save();
+        ctx.translate(plotLeft - 40, plotTop + plotHeight/2);
+        ctx.rotate(-Math.PI/2);
+        ctx.fillStyle = '#4b5563';
+        ctx.font = 'bold 12px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('f(x)', 0, 0);
+        ctx.restore();
+
+        ctx.strokeStyle = '#c4c9d0';
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.moveTo(plotLeft, plotBottom);
+        ctx.lineTo(plotRight, plotBottom);
+        ctx.stroke();
+
+        const xToCanvas = (x) => plotLeft + ((x - xRange.xMin) / (xRange.xMax - xRange.xMin)) * plotWidth;
+        const yToCanvas = (y) => plotBottom - (y / maxDensity) * plotHeight;
+        
+        ctx.beginPath();
+        let firstPoint = true;
+        const points = [];
+        for (let i = 0; i <= NUM_SAMPLES; i++) {
+          const x = xRange.xMin + (i / NUM_SAMPLES) * (xRange.xMax - xRange.xMin);
+          const y = meta.evaluate(x, dp);
+          const canvasX = xToCanvas(x);
+          const canvasY = yToCanvas(y);
+          points.push({ canvasX, canvasY, y });
+          if (firstPoint) {
+            ctx.moveTo(canvasX, canvasY);
+            firstPoint = false;
+          } else {
+            ctx.lineTo(canvasX, canvasY);
+          }
+        }
+        ctx.lineTo(xToCanvas(xRange.xMax), plotBottom);
+        ctx.lineTo(xToCanvas(xRange.xMin), plotBottom);
+        ctx.closePath();
+        ctx.fillStyle = meta.colorFill;
+        ctx.fill();
+        
+        ctx.beginPath();
+        firstPoint = true;
+        for (const pt of points) {
+          if (firstPoint) { ctx.moveTo(pt.canvasX, pt.canvasY); firstPoint = false; }
+          else ctx.lineTo(pt.canvasX, pt.canvasY);
+        }
+        ctx.strokeStyle = meta.colorStroke;
+        ctx.lineWidth = 2.5;
+        ctx.stroke();
+
+        if (expectVal >= xRange.xMin && expectVal <= xRange.xMax) {
+          const expectX = xToCanvas(expectVal);
+          ctx.strokeStyle = '#dc2626';
+          ctx.lineWidth = 2;
+          ctx.setLineDash([7,4]);
+          ctx.beginPath();
+          ctx.moveTo(expectX, plotTop - 6);
+          ctx.lineTo(expectX, plotBottom + 4);
+          ctx.stroke();
+          ctx.setLineDash([]);
+          ctx.fillStyle = '#dc2626';
+          ctx.font = 'bold 12px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'bottom';
+          ctx.fillText(`E[X]=${expectVal.toFixed(2)}`, expectX, plotTop - 10);
+          ctx.fillStyle = '#dc2626';
+          ctx.beginPath();
+          ctx.arc(expectX, plotBottom + 1, 5, 0, Math.PI*2);
+          ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath();
+          ctx.arc(expectX, plotBottom + 1, 2.5, 0, Math.PI*2);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = '#4b5563';
+        ctx.font = '11px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'top';
+        const tickCount = 6;
+        for (let i = 0; i <= tickCount; i++) {
+          const x = xRange.xMin + (i/tickCount) * (xRange.xMax - xRange.xMin);
+          const tickX = xToCanvas(x);
+          ctx.fillText(x.toFixed(1), tickX, plotBottom + 8);
+        }
+        ctx.fillStyle = '#4b5563';
+        ctx.font = 'bold 12px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+        ctx.fillText('x', plotRight + 10, plotBottom + 2);
+
+        ctx.fillStyle = meta.colorStroke;
+        ctx.font = 'bold 14px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(meta.fullName(dp), plotLeft, 10);
+        ctx.fillStyle = '#6b7280';
+        ctx.font = '11px "Microsoft YaHei", "PingFang SC", Arial, sans-serif';
+        ctx.fillText(meta.formula, plotLeft, 28);
+
+        const tagX = plotRight - 150;
+        const tagY = 8;
+        ctx.fillStyle = 'rgba(255,255,255,0.9)';
+        ctx.beginPath();
+        ctx.roundRect(tagX, tagY, 142, 36, 8);
+        ctx.fill();
+        ctx.strokeStyle = '#e5e7eb';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.roundRect(tagX, tagY, 142, 36, 8);
+        ctx.stroke();
+        ctx.fillStyle = '#374151';
+        ctx.font = 'bold 11px "Consolas","Menlo","SF Mono",monospace';
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'top';
+        ctx.fillText(`E[X]=${expectVal.toFixed(3)}`, tagX + 8, tagY + 6);
+        ctx.fillText(`σ=${Math.sqrt(meta.variance(dp)).toFixed(3)}`, tagX + 8, tagY + 22);
+      }
+
+      function updateStatsDisplay() {
+        const meta = distMeta[currentDist];
+        const dp = getDisplayParams();
+        const expVal = meta.expect(dp);
+        const varVal = meta.variance(dp);
+        const stdVal = Math.sqrt(varVal);
+        statExpect.textContent = expVal.toFixed(4);
+        statVariance.textContent = varVal.toFixed(4);
+        statStd.textContent = stdVal.toFixed(4);
+        infoDistName.textContent = meta.fullName(dp);
+        infoFormula.textContent = meta.formula;
+      }
+
+      function setDistribution(dist) {
+        if (currentDist === dist && document.activeElement === document.body) return;
+        currentDist = dist;
+        updateActiveButton(dist);
+        showParamPanel(dist);
+        updateStatsDisplay();
+        updateSlidersFromTarget();
+        draw();
+        canvasHint.style.opacity = '0';
+        setTimeout(() => { canvasHint.style.opacity = '0.65'; }, 600);
+      }
+
+      function updateActiveButton(dist) {
+        allBtns.forEach(btn => {
+          btn.classList.remove('active');
+          if (btn.dataset.dist === dist) btn.classList.add('active');
+        });
+      }
+
+      function showParamPanel(dist) {
+        document.getElementById('paramsUniform').style.display = dist==='uniform' ? 'block' : 'none';
+        document.getElementById('paramsGaussian').style.display = dist==='gaussian' ? 'block' : 'none';
+        document.getElementById('paramsExponential').style.display = dist==='exponential' ? 'block' : 'none';
+      }
+
+      function updateSlidersFromTarget() {
+        const tp = targetParams[currentDist];
+        if (currentDist === 'uniform') {
+          document.getElementById('sliderUniformA').value = tp.a;
+          document.getElementById('sliderUniformB').value = tp.b;
+          document.getElementById('valUniformA').textContent = tp.a.toFixed(2);
+          document.getElementById('valUniformB').textContent = tp.b.toFixed(2);
+        } else if (currentDist === 'gaussian') {
+          document.getElementById('sliderGaussianMu').value = tp.mu;
+          document.getElementById('sliderGaussianSigma').value = tp.sigma;
+          document.getElementById('valGaussianMu').textContent = tp.mu.toFixed(2);
+          document.getElementById('valGaussianSigma').textContent = tp.sigma.toFixed(2);
+        } else if (currentDist === 'exponential') {
+          document.getElementById('sliderExponentialLam').value = tp.lam;
+          document.getElementById('valExponentialLam').textContent = tp.lam.toFixed(2);
+        }
+      }
+
+      // 滑块事件绑定，加入 a < b 限制
+      document.getElementById('sliderUniformA').addEventListener('input', function() {
+        const val = parseFloat(this.value);
+        targetParams.uniform.a = val;
+        enforceUniformAB(targetParams.uniform);
+        // 更新滑块显示（b 可能被调整）
+        document.getElementById('sliderUniformB').value = targetParams.uniform.b;
+        document.getElementById('valUniformA').textContent = targetParams.uniform.a.toFixed(2);
+        document.getElementById('valUniformB').textContent = targetParams.uniform.b.toFixed(2);
+        if (!isAutoDemo) restartSmoothAnim();
+      });
+      document.getElementById('sliderUniformB').addEventListener('input', function() {
+        const val = parseFloat(this.value);
+        targetParams.uniform.b = val;
+        enforceUniformAB(targetParams.uniform);
+        document.getElementById('sliderUniformA').value = targetParams.uniform.a;
+        document.getElementById('valUniformB').textContent = targetParams.uniform.b.toFixed(2);
+        document.getElementById('valUniformA').textContent = targetParams.uniform.a.toFixed(2);
+        if (!isAutoDemo) restartSmoothAnim();
+      });
+      document.getElementById('sliderGaussianMu').addEventListener('input', function() {
+        targetParams.gaussian.mu = parseFloat(this.value);
+        document.getElementById('valGaussianMu').textContent = parseFloat(this.value).toFixed(2);
+        if (!isAutoDemo) restartSmoothAnim();
+      });
+      document.getElementById('sliderGaussianSigma').addEventListener('input', function() {
+        targetParams.gaussian.sigma = parseFloat(this.value);
+        document.getElementById('valGaussianSigma').textContent = parseFloat(this.value).toFixed(2);
+        if (!isAutoDemo) restartSmoothAnim();
+      });
+      document.getElementById('sliderExponentialLam').addEventListener('input', function() {
+        targetParams.exponential.lam = parseFloat(this.value);
+        document.getElementById('valExponentialLam').textContent = parseFloat(this.value).toFixed(2);
+        if (!isAutoDemo) restartSmoothAnim();
+      });
+
+      function restartSmoothAnim() {
+        if (!animId) animId = requestAnimationFrame(animationLoop);
+        smoothFactor = 0;
+      }
+
+      let smoothFactor = 1.0;
+      const SMOOTH_SPEED = 0.14;
+
+      function animationLoop() {
+        if (isAutoDemo) {
+          autoDemoTime += 0.016;
+          updateAutoDemoParams();
+          smoothFactor = Math.min(1, smoothFactor + SMOOTH_SPEED * 3);
+        } else {
+          smoothFactor = Math.min(1, smoothFactor + SMOOTH_SPEED);
+        }
+        const t = easeInOutCubic(smoothFactor);
+        let needsDraw = false;
+        const dists = ['uniform', 'gaussian', 'exponential'];
+        for (const dist of dists) {
+          const tp = targetParams[dist];
+          const dp = displayParams[dist];
+          if (dist === 'uniform') {
+            if (Math.abs(dp.a - tp.a) > 0.001) { displayParams[dist].a = lerp(dp.a, tp.a, t); needsDraw = true; }
+            if (Math.abs(dp.b - tp.b) > 0.001) { displayParams[dist].b = lerp(dp.b, tp.b, t); needsDraw = true; }
+          } else if (dist === 'gaussian') {
+            if (Math.abs(dp.mu - tp.mu) > 0.001) { displayParams[dist].mu = lerp(dp.mu, tp.mu, t); needsDraw = true; }
+            if (Math.abs(dp.sigma - tp.sigma) > 0.001) { displayParams[dist].sigma = lerp(dp.sigma, tp.sigma, t); needsDraw = true; }
+          } else if (dist === 'exponential') {
+            if (Math.abs(dp.lam - tp.lam) > 0.001) { displayParams[dist].lam = lerp(dp.lam, tp.lam, t); needsDraw = true; }
+          }
+        }
+        if (needsDraw) { draw(); updateStatsDisplay(); }
+        const allClose = dists.every(dist => {
+          const tp = targetParams[dist]; const dp = displayParams[dist];
+          if (dist === 'uniform') return Math.abs(dp.a-tp.a)<0.001 && Math.abs(dp.b-tp.b)<0.001;
+          if (dist === 'gaussian') return Math.abs(dp.mu-tp.mu)<0.001 && Math.abs(dp.sigma-tp.sigma)<0.001;
+          if (dist === 'exponential') return Math.abs(dp.lam-tp.lam)<0.001;
+        });
+        if (allClose && !isAutoDemo && smoothFactor >= 0.99) {
+          for (const dist of dists) Object.assign(displayParams[dist], targetParams[dist]);
+          draw(); updateStatsDisplay();
+          animId = null; return;
+        }
+        animId = requestAnimationFrame(animationLoop);
+      }
+
+      function updateAutoDemoParams() {
+        const t = autoDemoTime;
+        if (currentDist === 'uniform') {
+          let aVal = -2 + 4 * (0.5 + 0.5*Math.sin(t*0.6));
+          let bVal = aVal + 1.5 + 2.5 * (0.5 + 0.5*Math.sin(t*0.8));
+          targetParams.uniform.a = Math.round(aVal*10)/10;
+          targetParams.uniform.b = Math.round(bVal*10)/10;
+          enforceUniformAB(targetParams.uniform);
+          document.getElementById('sliderUniformA').value = targetParams.uniform.a;
+          document.getElementById('sliderUniformB').value = targetParams.uniform.b;
+          document.getElementById('valUniformA').textContent = targetParams.uniform.a.toFixed(2);
+          document.getElementById('valUniformB').textContent = targetParams.uniform.b.toFixed(2);
+        } else if (currentDist === 'gaussian') {
+          const muVal = -2 + 4 * (0.5 + 0.5*Math.sin(t*0.5));
+          const sigmaVal = 0.5 + 2.0 * (0.5 + 0.5*Math.sin(t*0.7));
+          targetParams.gaussian.mu = Math.round(muVal*10)/10;
+          targetParams.gaussian.sigma = Math.max(0.3, Math.round(sigmaVal*10)/10);
+          document.getElementById('sliderGaussianMu').value = targetParams.gaussian.mu;
+          document.getElementById('sliderGaussianSigma').value = targetParams.gaussian.sigma;
+          document.getElementById('valGaussianMu').textContent = targetParams.gaussian.mu.toFixed(2);
+          document.getElementById('valGaussianSigma').textContent = targetParams.gaussian.sigma.toFixed(2);
+        } else if (currentDist === 'exponential') {
+          const lamVal = 0.3 + 3.5 * (0.5 + 0.5*Math.sin(t*0.7));
+          targetParams.exponential.lam = Math.max(0.2, Math.round(lamVal*10)/10);
+          document.getElementById('sliderExponentialLam').value = targetParams.exponential.lam;
+          document.getElementById('valExponentialLam').textContent = targetParams.exponential.lam.toFixed(2);
+        }
+      }
+
+      function toggleAutoDemo() {
+        isAutoDemo = !isAutoDemo;
+        if (isAutoDemo) {
+          autoDemoBtn.textContent = '⏸ 停止演示';
+          autoDemoBtn.classList.add('running');
+          autoDemoTime = 0;
+          canvasHint.textContent = '自动演示中 · 参数周期性变化';
+          canvasHint.style.opacity = '0.85';
+          if (!animId) animId = requestAnimationFrame(animationLoop);
+        } else {
+          autoDemoBtn.textContent = '▶ 自动演示（动图）';
+          autoDemoBtn.classList.remove('running');
+          canvasHint.textContent = '拖动左侧滑块调整参数 · 虚线标记期望值';
+          canvasHint.style.opacity = '0.65';
+          for (const dist of ['uniform','gaussian','exponential']) {
+            targetParams[dist] = { ...displayParams[dist] };
+          }
+          updateSlidersFromTarget();
+          smoothFactor = 0;
+          if (!animId) animId = requestAnimationFrame(animationLoop);
+        }
+      }
+
+      btnGroup.addEventListener('click', (e) => {
+        const btn = e.target.closest('.btn');
+        if (!btn) return;
+        const dist = btn.dataset.dist;
+        if (dist && dist !== currentDist) {
+          if (isAutoDemo) toggleAutoDemo();
+          setDistribution(dist);
+          smoothFactor = 0;
+          if (!animId) animId = requestAnimationFrame(animationLoop);
+        }
+      });
+      autoDemoBtn.addEventListener('click', toggleAutoDemo);
+
+      window.addEventListener('keydown', (e) => {
+        const keyMap = { '1': 'uniform', '2': 'gaussian', '3': 'exponential', 'u': 'uniform', 'g': 'gaussian', 'e': 'exponential' };
+        const dist = keyMap[e.key.toLowerCase()];
+        if (dist && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement === document.body) {
+          if (isAutoDemo && dist !== currentDist) toggleAutoDemo();
+          setDistribution(dist);
+          smoothFactor = 0;
+          if (!animId) animId = requestAnimationFrame(animationLoop);
+        }
+        if (e.key.toLowerCase() === ' ' && !e.ctrlKey && !e.metaKey && !e.altKey && document.activeElement === document.body) {
+          e.preventDefault();
+          toggleAutoDemo();
+        }
+      });
+
+      let resizeDebounce;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeDebounce);
+        resizeDebounce = setTimeout(() => { resizeCanvas(); draw(); }, 150);
+      });
+
+      function init() {
+        resizeCanvas();
+        updateActiveButton('uniform');
+        showParamPanel('uniform');
+        updateSlidersFromTarget();
+        updateStatsDisplay();
+        displayParams.uniform = { ...targetParams.uniform };
+        displayParams.gaussian = { ...targetParams.gaussian };
+        displayParams.exponential = { ...targetParams.exponential };
+        draw();
+      }
+      init();
+    })();
+  </script>
+</body>
+</html>

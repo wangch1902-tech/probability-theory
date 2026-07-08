@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>条件概率与无条件概率 · 交互比较</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --card: #ffffff;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --line: #d1d5db;
+      --blue: #2563eb;
+      --orange: #f59e0b;
+      --green: #16a34a;
+      --red: #dc2626;
+      --purple: #7c3aed;
+      --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Microsoft YaHei", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      padding: 22px 28px;
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+      color: white;
+      text-align: center;
+    }
+
+    header h1 {
+      margin: 0 0 8px;
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 16px;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 18px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      box-shadow: var(--shadow);
+      max-width: 1000px;
+      width: 100%;
+    }
+
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .venn-panel {
+      text-align: center;
+    }
+
+    .venn-panel h3 {
+      font-size: 17px;
+      margin-bottom: 10px;
+      color: #1e3a8a;
+      border-left: 4px solid var(--blue);
+      padding-left: 10px;
+      display: inline-block;
+    }
+
+    .venn-panel .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      max-width: 400px;
+      aspect-ratio: 1 / 1;
+      background: #ffffff;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      overflow: hidden;
+      margin: 0 auto;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+    }
+
+    .formula-mini {
+      margin-top: 10px;
+      background: #f3f4f6;
+      border-radius: 10px;
+      padding: 12px;
+      font-family: "Cambria Math", "Microsoft YaHei", serif;
+      font-size: 16px;
+      color: #111827;
+      text-align: center;
+    }
+
+    .formula-mini .frac {
+      display: inline-block;
+      vertical-align: middle;
+      text-align: center;
+      margin: 0 4px;
+    }
+
+    .formula-mini .frac>span {
+      display: block;
+      padding: 0 5px;
+    }
+
+    .formula-mini .frac .num {
+      border-bottom: 2px solid #111827;
+    }
+
+    .highlight-blue {
+      color: #1d4ed8;
+      font-weight: 700;
+    }
+
+    .highlight-orange {
+      color: #c2410c;
+      font-weight: 700;
+    }
+
+    .slider-card {
+      text-align: center;
+    }
+
+    .slider-card label {
+      font-weight: 700;
+      font-size: 15px;
+      display: block;
+      margin-bottom: 8px;
+      color: #1f2937;
+    }
+
+    .slider-card input[type=range] {
+      width: 80%;
+      max-width: 500px;
+      height: 8px;
+      border-radius: 8px;
+      background: #e2e8f0;
+      -webkit-appearance: none;
+      appearance: none;
+      outline: none;
+      cursor: pointer;
+    }
+
+    .slider-card input[type=range]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: var(--blue);
+      cursor: pointer;
+      border: 3px solid white;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+      transition: 0.15s;
+    }
+
+    .slider-card input[type=range]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+      background: #1d4ed8;
+    }
+
+    .slider-card .range-labels {
+      display: flex;
+      justify-content: space-between;
+      width: 80%;
+      max-width: 500px;
+      margin: 4px auto 0;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .value-display {
+      display: flex;
+      justify-content: center;
+      gap: 28px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    .value-display .val-item {
+      background: #f9fafb;
+      border-radius: 10px;
+      padding: 10px 16px;
+      border: 1px solid var(--line);
+      min-width: 140px;
+      text-align: center;
+    }
+
+    .val-item .val-num {
+      font-size: 22px;
+      font-weight: 700;
+      color: #1e3a8a;
+    }
+
+    .val-item .val-label {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .explain {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    @media (max-width: 750px) {
+      .compare-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+      }
+      .canvas-wrap {
+        max-width: 320px;
+      }
+      header h1 {
+        font-size: 22px;
+      }
+      .value-display {
+        gap: 12px;
+      }
+      .val-item {
+        min-width: 110px;
+        padding: 8px 10px;
+      }
+      .val-item .val-num {
+        font-size: 18px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>条件概率与无条件概率 · 对比图示</h1>
+    <p>拖动滑块从“完全重合”到“完全不重合”，观察 P(A) 与 P(A|B) 的变化</p>
+  </header>
+
+  <main>
+    <!-- 并排韦恩图 -->
+    <div class="card">
+      <div class="compare-grid">
+        <!-- 左：无条件概率 P(A) -->
+        <div class="venn-panel">
+          <h3>无条件概率 P(A)</h3>
+          <div class="subtitle">样本空间 = Ω（正方形，边长 5）</div>
+          <div class="canvas-wrap" id="wrapLeft">
+            <canvas id="canvasLeft" aria-label="无条件概率韦恩图"></canvas>
+          </div>
+          <div class="formula-mini">
+            <span class="highlight-blue">P(A)</span> =
+            <span class="frac"><span class="num">|A|</span><span>|Ω|</span></span>
+            = <span class="frac"><span class="num">π·1²</span><span>5×5</span></span>
+            = <span id="valPA" class="highlight-blue">0.1257</span>
+          </div>
+        </div>
+
+        <!-- 右：条件概率 P(A|B) -->
+        <div class="venn-panel">
+          <h3>条件概率 P(A | B)</h3>
+          <div class="subtitle">样本空间 = B（以B为条件）</div>
+          <div class="canvas-wrap" id="wrapRight">
+            <canvas id="canvasRight" aria-label="条件概率韦恩图"></canvas>
+          </div>
+          <div class="formula-mini">
+            <span class="highlight-orange">P(A|B)</span> =
+            <span class="frac"><span class="num">|A ∩ B|</span><span>|B|</span></span>
+            = <span class="frac"><span class="num">交集面积</span><span>π·1²</span></span>
+            = <span id="valPAB" class="highlight-orange">0.5000</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 滑块控制 -->
+    <div class="card slider-card">
+      <label>🔧 拖动滑块调整事件 B 的位置（改变 A 与 B 的重叠程度）</label>
+      <input type="range" id="overlapSlider" min="0" max="100" value="50" step="1" />
+      <div class="range-labels">
+        <span>◀ 完全重合</span>
+        <span>完全不重合 ▶</span>
+      </div>
+      <div class="value-display">
+        <div class="val-item">
+          <div class="val-num" id="displayPA">0.1257</div>
+          <div class="val-label">P(A) — 始终不变</div>
+        </div>
+        <div class="val-item">
+          <div class="val-num" id="displayPAB">0.5000</div>
+          <div class="val-label">P(A|B) — 随重叠变化</div>
+        </div>
+        <div class="val-item">
+          <div class="val-num" id="displayIntersection">0.0628</div>
+          <div class="val-label">|A ∩ B| 交集面积</div>
+        </div>
+      </div>
+      <div class="explain">
+        💡 <strong>尺寸说明：</strong>全集 Ω 为边长 5 的正方形，面积 |Ω| = 25；事件 A 与 B 均为半径 1 的单位圆，面积 |A| = |B| = π。<br>
+        <strong>核心洞察：</strong>无条件概率 P(A) 的分母固定为 25，始终不变；而条件概率 P(A|B) 的分母固定为 π，其值完全取决于 A 与 B 的重叠面积。
+      </div>
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      // DOM 元素
+      const canvasLeft = document.getElementById('canvasLeft');
+      const canvasRight = document.getElementById('canvasRight');
+      const ctxLeft = canvasLeft.getContext('2d');
+      const ctxRight = canvasRight.getContext('2d');
+      const wrapLeft = document.getElementById('wrapLeft');
+      const wrapRight = document.getElementById('wrapRight');
+      const slider = document.getElementById('overlapSlider');
+      const valPA = document.getElementById('valPA');
+      const valPAB = document.getElementById('valPAB');
+      const displayPA = document.getElementById('displayPA');
+      const displayPAB = document.getElementById('displayPAB');
+      const displayIntersection = document.getElementById('displayIntersection');
+
+      // 逻辑尺寸（正方形边长5，逻辑坐标映射）
+      const LOGICAL_SIZE = 450;
+      let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+      // 正方形参数（逻辑坐标）
+      const sqMargin = 25;
+      const sqX = sqMargin;
+      const sqY = sqMargin;
+      const sqSize = LOGICAL_SIZE - 2 * sqMargin; // 正方形边长逻辑像素
+      const scaleReal = 5 / sqSize; // 实际长度/逻辑像素比例，用于将真实尺寸换算
+
+      // 真实世界中：正方形边长5，圆半径1
+      const squareSideReal = 5;
+      const circleRadiusReal = 1;
+      const omegaAreaReal = squareSideReal * squareSideReal; // 25
+      const circleAreaReal = Math.PI * circleRadiusReal * circleRadiusReal; // π
+
+      // 逻辑坐标中的圆半径
+      const radiusLogical = (circleRadiusReal / squareSideReal) * sqSize; // 1/5 * sqSize
+
+      // A圆心固定（逻辑坐标），放置在正方形中心偏左
+      const centerAX = sqX + sqSize * 0.35;
+      const centerAY = sqY + sqSize * 0.5;
+
+      // B圆心在水平线上移动，Y坐标与A相同
+      const centerBY = centerAY;
+      // B圆心的X范围：从完全重合 (centerAX) 到完全不重合 (圆心距 = 2*radiusLogical，相切)
+      const bCenterXMin = centerAX; // 完全重合
+      const bCenterXMax = centerAX + 2 * radiusLogical; // 圆心距 = 2r，两圆外切，交集=0
+
+      // 确保B圆不超出正方形右边界：B圆心最大X + 半径 <= sqX + sqSize
+      // 计算bCenterXMax + radiusLogical <= sqX + sqSize ?
+      // 以sqSize=400为例，半径=80，bCenterXMax = centerAX + 160，centerAX = 25+400*0.35 = 165，所以bCenterXMax=325，半径80，右边界405，而sqX+sqSize=425，所以安全。左边同理。
+
+      // 计算两圆交集面积（真实值，但画图使用逻辑坐标）
+      function circleIntersectionAreaReal(d) {
+        // d 为真实圆心距
+        const r = circleRadiusReal;
+        if (d >= 2 * r) return 0;
+        if (d <= 0) return circleAreaReal; // 完全重合
+        const r1 = r, r2 = r;
+        const term1 = r1 * r1 * Math.acos((d * d + r1 * r1 - r2 * r2) / (2 * d * r1));
+        const term2 = r2 * r2 * Math.acos((d * d + r2 * r2 - r1 * r1) / (2 * d * r2));
+        const term3 = 0.5 * Math.sqrt((-d + r1 + r2) * (d + r1 - r2) * (d - r1 + r2) * (d + r1 + r2));
+        return term1 + term2 - term3;
+      }
+
+      function getCurrentValues() {
+        const t = parseInt(slider.value) / 100;
+        // B圆心逻辑X坐标
+        const centerBX = bCenterXMin + t * (bCenterXMax - bCenterXMin);
+        // 真实圆心距 = 逻辑圆心距 / 逻辑单位长度 * 真实单位长度
+        const dxLogical = centerBX - centerAX;
+        const dyLogical = centerBY - centerAY;
+        const distLogical = Math.sqrt(dxLogical * dxLogical + dyLogical * dyLogical);
+        const distReal = (distLogical / sqSize) * squareSideReal; // 映射到真实长度
+
+        const intersectionAreaReal = circleIntersectionAreaReal(distReal);
+        const pA = circleAreaReal / omegaAreaReal;
+        const pAB = intersectionAreaReal / circleAreaReal;
+
+        return {
+          centerBX,
+          centerBY,
+          distReal,
+          intersectionAreaReal,
+          pA,
+          pAB,
+          circleAreaReal,
+          omegaAreaReal,
+          radiusLogical,
+          centerAX,
+          centerAY,
+        };
+      }
+
+      // 调整Canvas尺寸
+      function resizeCanvas(canvas, wrap) {
+        const size = Math.min(wrap.clientWidth, wrap.clientHeight);
+        canvas.style.width = size + 'px';
+        canvas.style.height = size + 'px';
+        const pixelSize = Math.round(size * dpr);
+        if (canvas.width !== pixelSize || canvas.height !== pixelSize) {
+          canvas.width = pixelSize;
+          canvas.height = pixelSize;
+        }
+        return size / LOGICAL_SIZE;
+      }
+
+      function setupTransform(ctx, scale) {
+        ctx.setTransform(1, 0, 0, 1, 0, 0);
+        ctx.scale(dpr * scale, dpr * scale);
+      }
+
+      function drawSquare(ctx) {
+        ctx.fillStyle = 'rgba(0,0,0,0.025)';
+        ctx.fillRect(sqX, sqY, sqSize, sqSize);
+        ctx.strokeStyle = '#475569';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([]);
+        ctx.strokeRect(sqX, sqY, sqSize, sqSize);
+      }
+
+      function drawCircle(ctx, cx, cy, r, fillColor, strokeColor, lineWidth) {
+        ctx.fillStyle = fillColor;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = strokeColor;
+        ctx.lineWidth = lineWidth || 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+
+      // 左图：无条件概率
+      function drawLeft(values, scale) {
+        ctxLeft.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+        setupTransform(ctxLeft, scale);
+        ctxLeft.fillStyle = '#ffffff';
+        ctxLeft.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+
+        drawSquare(ctxLeft);
+
+        // 圆B
+        drawCircle(ctxLeft, values.centerBX, values.centerBY, values.radiusLogical,
+          'rgba(234,160,90,0.28)', '#d0894c', 2.2);
+
+        // 圆A（高亮）
+        drawCircle(ctxLeft, values.centerAX, values.centerAY, values.radiusLogical,
+          'rgba(37,99,235,0.45)', '#1d4ed8', 2.8);
+
+        // 尺寸标注：正方形边长“5”
+        ctxLeft.fillStyle = '#1e293b';
+        ctxLeft.font = 'bold 17px "Microsoft YaHei", Arial, sans-serif';
+        ctxLeft.textAlign = 'center';
+        ctxLeft.textBaseline = 'bottom';
+        ctxLeft.fillText('5', sqX + sqSize/2, sqY - 6);
+        // 圆半径标注“r=1” (在圆A旁边)
+        ctxLeft.fillStyle = '#1d4ed8';
+        ctxLeft.font = 'italic 14px "Microsoft YaHei", Arial, sans-serif';
+        ctxLeft.textAlign = 'left';
+        ctxLeft.textBaseline = 'middle';
+        ctxLeft.fillText('r=1', values.centerAX + values.radiusLogical + 6, values.centerAY - 8);
+        // 绘制半径指示线
+        ctxLeft.beginPath();
+        ctxLeft.strokeStyle = '#1d4ed8';
+        ctxLeft.lineWidth = 1.5;
+        ctxLeft.setLineDash([3, 3]);
+        ctxLeft.moveTo(values.centerAX, values.centerAY);
+        ctxLeft.lineTo(values.centerAX + values.radiusLogical, values.centerAY);
+        ctxLeft.stroke();
+        ctxLeft.setLineDash([]);
+
+        // 标注Ω和A/B
+        ctxLeft.fillStyle = '#1f2937';
+        ctxLeft.font = 'bold 17px "Microsoft YaHei", Arial, sans-serif';
+        ctxLeft.textAlign = 'left';
+        ctxLeft.textBaseline = 'top';
+        ctxLeft.fillText('Ω', sqX + 12, sqY + 12);
+
+        ctxLeft.fillStyle = '#1d4ed8';
+        ctxLeft.font = 'bold 16px "Microsoft YaHei", Arial, sans-serif';
+        ctxLeft.textAlign = 'center';
+        ctxLeft.textBaseline = 'middle';
+        ctxLeft.fillText('A', values.centerAX - 24, values.centerAY - 28);
+
+        ctxLeft.fillStyle = '#92400e';
+        ctxLeft.font = 'bold 15px "Microsoft YaHei", Arial, sans-serif';
+        ctxLeft.fillText('B', values.centerBX + 28, values.centerBY - 26);
+      }
+
+      // 右图：条件概率
+      function drawRight(values, scale) {
+        ctxRight.clearRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+        setupTransform(ctxRight, scale);
+        ctxRight.fillStyle = '#ffffff';
+        ctxRight.fillRect(0, 0, LOGICAL_SIZE, LOGICAL_SIZE);
+
+        drawSquare(ctxRight);
+
+        // 非B区域覆盖灰色
+        ctxRight.save();
+        ctxRight.fillStyle = 'rgba(180,180,190,0.42)';
+        ctxRight.fillRect(sqX, sqY, sqSize, sqSize);
+        ctxRight.globalCompositeOperation = 'destination-out';
+        ctxRight.fillStyle = '#ffffff';
+        ctxRight.beginPath();
+        ctxRight.arc(values.centerBX, values.centerBY, values.radiusLogical, 0, Math.PI*2);
+        ctxRight.fill();
+        ctxRight.restore();
+
+        // 重新填充B圆浅底
+        ctxRight.fillStyle = 'rgba(234,160,90,0.18)';
+        ctxRight.beginPath();
+        ctxRight.arc(values.centerBX, values.centerBY, values.radiusLogical, 0, Math.PI*2);
+        ctxRight.fill();
+
+        // B圆边框加粗
+        ctxRight.strokeStyle = '#c2410c';
+        ctxRight.lineWidth = 3.5;
+        ctxRight.beginPath();
+        ctxRight.arc(values.centerBX, values.centerBY, values.radiusLogical, 0, Math.PI*2);
+        ctxRight.stroke();
+
+        // 绘制A∩B（裁剪到B内）
+        ctxRight.save();
+        ctxRight.beginPath();
+        ctxRight.arc(values.centerBX, values.centerBY, values.radiusLogical, 0, Math.PI*2);
+        ctxRight.clip();
+        drawCircle(ctxRight, values.centerAX, values.centerAY, values.radiusLogical,
+          'rgba(220,100,30,0.55)', '#b45309', 2.8);
+        ctxRight.restore();
+
+        // A在B外的轮廓虚线
+        ctxRight.setLineDash([4, 5]);
+        ctxRight.strokeStyle = 'rgba(29,78,216,0.5)';
+        ctxRight.lineWidth = 1.8;
+        ctxRight.beginPath();
+        ctxRight.arc(values.centerAX, values.centerAY, values.radiusLogical, 0, Math.PI*2);
+        ctxRight.stroke();
+        ctxRight.setLineDash([]);
+
+        // 尺寸标注：正方形边长5
+        ctxRight.fillStyle = '#1e293b';
+        ctxRight.font = 'bold 17px "Microsoft YaHei", Arial, sans-serif';
+        ctxRight.textAlign = 'center';
+        ctxRight.textBaseline = 'bottom';
+        ctxRight.fillText('5', sqX + sqSize/2, sqY - 6);
+
+        // 标注Ω, A∩B, B
+        ctxRight.fillStyle = '#1f2937';
+        ctxRight.font = 'bold 17px "Microsoft YaHei", Arial, sans-serif';
+        ctxRight.textAlign = 'left';
+        ctxRight.textBaseline = 'top';
+        ctxRight.fillText('Ω', sqX + 12, sqY + 12);
+
+        ctxRight.fillStyle = '#c2410c';
+        ctxRight.font = 'bold 17px "Microsoft YaHei", Arial, sans-serif';
+        ctxRight.textAlign = 'center';
+        ctxRight.textBaseline = 'middle';
+        ctxRight.fillText('B', values.centerBX + values.radiusLogical + 14, values.centerBY - 18);
+        ctxRight.fillText('新样本空间', values.centerBX + values.radiusLogical + 10, values.centerBY + 6);
+
+        const interX = (values.centerAX + values.centerBX) / 2;
+        const interY = values.centerAY;
+        ctxRight.fillStyle = '#7c2d12';
+        ctxRight.font = 'bold 15px "Microsoft YaHei", Arial, sans-serif';
+        ctxRight.fillText('A∩B', interX, interY - 14);
+      }
+
+      function updateAll() {
+        const values = getCurrentValues();
+        const scaleLeft = resizeCanvas(canvasLeft, wrapLeft);
+        const scaleRight = resizeCanvas(canvasRight, wrapRight);
+        drawLeft(values, scaleLeft);
+        drawRight(values, scaleRight);
+
+        const pAStr = values.pA.toFixed(4);
+        const pABStr = values.pAB.toFixed(4);
+        const interStr = (values.intersectionAreaReal / values.omegaAreaReal).toFixed(4);
+
+        valPA.textContent = pAStr;
+        valPAB.textContent = pABStr;
+        displayPA.textContent = pAStr;
+        displayPAB.textContent = pABStr;
+        displayIntersection.textContent = interStr;
+      }
+
+      slider.addEventListener('input', updateAll);
+
+      let resizeTimer;
+      window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(updateAll, 120);
+      });
+
+      updateAll();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>有放回抽取与无放回抽取 · 对比说明图</title>
+    <style>
+        :root {
+            --bg: #f6f8fb;
+            --card: #ffffff;
+            --text: #1f2937;
+            --muted: #6b7280;
+            --line: #d1d5db;
+            --blue: #2563eb;
+            --orange: #f59e0b;
+            --green: #16a34a;
+            --red: #dc2626;
+            --purple: #7c3aed;
+            --shadow: 0 8px 24px rgba(15, 23, 42, .08);
+            --radius: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            padding: 22px 28px;
+            background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+            color: white;
+            text-align: center;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 28px;
+            font-weight: 700;
+            letter-spacing: 0.02em;
+        }
+
+        header p {
+            margin: 0;
+            opacity: 0.92;
+            font-size: 16px;
+            max-width: 700px;
+            margin: 0 auto;
+            line-height: 1.5;
+        }
+
+        main {
+            flex: 1;
+            padding: 24px 18px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 18px;
+        }
+
+        .card {
+            background: var(--card);
+            border-radius: var(--radius);
+            padding: 20px 24px;
+            box-shadow: var(--shadow);
+            max-width: 1100px;
+            width: 100%;
+        }
+
+        .compare-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 26px;
+            align-items: start;
+        }
+
+        .panel {
+            text-align: center;
+        }
+
+        .panel h3 {
+            font-size: 17px;
+            margin-bottom: 6px;
+            color: #1e3a8a;
+            border-left: 4px solid var(--blue);
+            padding-left: 10px;
+            display: inline-block;
+        }
+
+        .panel .subtitle {
+            font-size: 13px;
+            color: var(--muted);
+            margin-bottom: 8px;
+        }
+
+        .canvas-wrap {
+            position: relative;
+            width: 100%;
+            max-width: 500px;
+            aspect-ratio: 5 / 7.5;
+            background: #ffffff;
+            border: 1px solid var(--line);
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 0 auto;
+        }
+
+        .canvas-wrap canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 12px;
+        }
+
+        .info-box {
+            margin-top: 10px;
+            background: #f9fafb;
+            border-radius: 10px;
+            padding: 12px 14px;
+            font-size: 13px;
+            color: #374151;
+            text-align: left;
+            line-height: 1.7;
+            border: 1px solid var(--line);
+        }
+
+        .info-box .key-diff {
+            display: inline-block;
+            background: #fef3c7;
+            color: #92400e;
+            padding: 2px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            margin: 2px 0;
+        }
+
+        .info-box .formula-inline {
+            font-family: "Cambria Math", "Microsoft YaHei", serif;
+            background: #f3f4f6;
+            padding: 2px 7px;
+            border-radius: 5px;
+            font-size: 12px;
+            white-space: nowrap;
+        }
+
+        .legend-row {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+            font-size: 13px;
+            color: var(--muted);
+        }
+
+        .legend-row .leg-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .legend-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            flex-shrink: 0;
+            border: 2px solid rgba(0, 0, 0, 0.15);
+        }
+
+        .legend-dot.red {
+            background: #e0556a;
+        }
+
+        .legend-dot.blue {
+            background: #3b82f6;
+        }
+
+        .summary-card {
+            text-align: center;
+            max-width: 1100px;
+        }
+
+        .summary-card .highlight-red {
+            color: #c2410c;
+            font-weight: 700;
+        }
+
+        .summary-card .highlight-blue {
+            color: #1d4ed8;
+            font-weight: 700;
+        }
+
+        @media (max-width: 820px) {
+            .compare-grid {
+                grid-template-columns: 1fr;
+                gap: 16px;
+            }
+            .canvas-wrap {
+                max-width: 420px;
+                aspect-ratio: 5 / 7.5;
+            }
+            header h1 {
+                font-size: 22px;
+            }
+            .info-box {
+                font-size: 12px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .canvas-wrap {
+                max-width: 340px;
+                aspect-ratio: 5 / 7.5;
+            }
+            header h1 {
+                font-size: 19px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>有放回抽取 vs 无放回抽取</h1>
+        <p>从装有 3 个红球和 2 个蓝球的罐子中连续抽取两次，对比两种方式的概率变化</p>
+    </header>
+
+    <main>
+        <!-- 并排对比图 -->
+        <div class="card">
+            <div class="compare-grid">
+                <!-- 左侧：有放回抽取 -->
+                <div class="panel">
+                    <h3>🔄 有放回抽取</h3>
+                    <div class="subtitle">每次抽取后放回，概率保持不变</div>
+                    <div class="canvas-wrap" id="wrapWithReplacement">
+                        <canvas id="canvasWithReplacement" aria-label="有放回抽取概率树"></canvas>
+                    </div>
+                    <div class="info-box">
+                        <strong>特点：</strong>每次抽取前罐中球数不变（<span class="key-diff">3红·2蓝</span>）<br>
+                        第二次抽取概率<strong>不受</strong>第一次结果影响：<br>
+                        <span class="formula-inline">P(第2次红 | 第1次红) = P(第2次红 | 第1次蓝) = 3/5</span>
+                    </div>
+                </div>
+
+                <!-- 右侧：无放回抽取 -->
+                <div class="panel">
+                    <h3>🔴 无放回抽取</h3>
+                    <div class="subtitle">每次抽取后不放回，概率动态变化</div>
+                    <div class="canvas-wrap" id="wrapWithoutReplacement">
+                        <canvas id="canvasWithoutReplacement" aria-label="无放回抽取概率树"></canvas>
+                    </div>
+                    <div class="info-box">
+                        <strong>特点：</strong>第一次抽取后罐中球数减少（<span class="key-diff">变为4球</span>）<br>
+                        第二次抽取概率<strong>取决于</strong>第一次结果：<br>
+                        <span class="formula-inline">P(第2次红 | 第1次红) = 2/4</span> ≠
+                        <span class="formula-inline">P(第2次红 | 第1次蓝) = 3/4</span>
+                    </div>
+                </div>
+            </div>
+            <div class="legend-row">
+                <span class="leg-item"><span class="legend-dot red"></span> 红球 (共3个)</span>
+                <span class="leg-item"><span class="legend-dot blue"></span> 蓝球 (共2个)</span>
+            </div>
+        </div>
+
+        <!-- 总结卡片 -->
+        <div class="card summary-card">
+            <h2
+                style="font-size:18px;margin:0 0 12px;border-left:5px solid var(--purple);padding-left:10px;text-align:left;">
+                核心对比
+            </h2>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:18px;text-align:left;font-size:14px;line-height:1.8;">
+                <div style="background:#f8fafc;border-radius:10px;padding:14px;border:1px solid var(--line);">
+                    <strong style="color:#1d4ed8;">🔄 有放回：</strong>每次抽取<strong>独立</strong>，条件概率 = 无条件概率<br>
+                    两次红球概率 = <span class="highlight-blue">3/5 × 3/5 = 9/25 = 0.36</span>
+                </div>
+                <div style="background:#fef9f4;border-radius:10px;padding:14px;border:1px solid #fcd9b8;">
+                    <strong style="color:#c2410c;">🔴 无放回：</strong>每次抽取<strong>不独立</strong>，条件概率动态变化<br>
+                    两次红球概率 = <span class="highlight-red">3/5 × 2/4 = 6/20 = 0.30</span>
+                </div>
+            </div>
+            <p style="margin-top:12px;color:var(--muted);font-size:13px;line-height:1.6;">
+                💡 <strong>关键洞察：</strong>有放回时每次抽取概率恒定（独立事件）；无放回时前次结果改变后续样本空间，条件概率随之变化。当样本量很大时，两者差异缩小。
+            </p>
+        </div>
+    </main>
+
+    <script>
+        (function() {
+            const canvasWR = document.getElementById('canvasWithReplacement');
+            const canvasNR = document.getElementById('canvasWithoutReplacement');
+            const ctxWR = canvasWR.getContext('2d');
+            const ctxNR = canvasNR.getContext('2d');
+            const wrapWR = document.getElementById('wrapWithReplacement');
+            const wrapNR = document.getElementById('wrapWithoutReplacement');
+
+            // 增大逻辑画布尺寸以获得更多空间
+            const LOGICAL_W = 500;
+            const LOGICAL_H = 750;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            const totalRed = 3;
+            const totalBlue = 2;
+            const totalBalls = totalRed + totalBlue;
+
+            function resizeCanvas(canvas, wrap) {
+                const w = wrap.clientWidth;
+                const h = wrap.clientHeight;
+                const aspect = LOGICAL_W / LOGICAL_H;
+                let cssW, cssH;
+                if (w / h > aspect) {
+                    cssH = Math.min(h, LOGICAL_H);
+                    cssW = cssH * aspect;
+                } else {
+                    cssW = Math.min(w, LOGICAL_W);
+                    cssH = cssW / aspect;
+                }
+                canvas.style.width = cssW + 'px';
+                canvas.style.height = cssH + 'px';
+                const pxW = Math.round(cssW * dpr);
+                const pxH = Math.round(cssH * dpr);
+                if (canvas.width !== pxW || canvas.height !== pxH) {
+                    canvas.width = pxW;
+                    canvas.height = pxH;
+                }
+                return cssW / LOGICAL_W;
+            }
+
+            function setupTransform(ctx, scale) {
+                ctx.setTransform(1, 0, 0, 1, 0, 0);
+                ctx.scale(dpr * scale, dpr * scale);
+            }
+
+            function drawBall(ctx, cx, cy, r, color) {
+                const grad = ctx.createRadialGradient(cx - r * 0.25, cy - r * 0.3, r * 0.1, cx, cy, r);
+                grad.addColorStop(0, '#ffffff');
+                grad.addColorStop(0.4, color);
+                grad.addColorStop(1, 'rgba(0,0,0,0.3)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.22)';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            }
+
+            function drawBallSet(ctx, cx, cy, redCount, blueCount, ballRadius, spacing) {
+                const total = redCount + blueCount;
+                const totalWidth = (total - 1) * spacing + ballRadius * 2;
+                const startX = cx - totalWidth / 2 + ballRadius;
+                const order = [];
+                for (let i = 0; i < redCount; i++) order.push('red');
+                for (let i = 0; i < blueCount; i++) order.push('blue');
+                // 固定打乱顺序
+                const seededShuffle = (arr) => {
+                    let seed = 42;
+                    const rng = () => { seed = (seed * 16807 + 0) % 2147483647; return seed / 2147483647; };
+                    for (let i = arr.length - 1; i > 0; i--) {
+                        const j = Math.floor(rng() * (i + 1));
+                        [arr[i], arr[j]] = [arr[j], arr[i]];
+                    }
+                    return arr;
+                };
+                seededShuffle(order);
+                for (let i = 0; i < total; i++) {
+                    const bx = startX + i * spacing;
+                    const by = cy;
+                    const color = order[i] === 'red' ? '#e0556a' : '#3b82f6';
+                    drawBall(ctx, bx, by, ballRadius, color);
+                }
+            }
+
+            function drawArrowLine(ctx, x1, y1, x2, y2, color, lineWidth) {
+                ctx.strokeStyle = color;
+                ctx.lineWidth = lineWidth || 1.8;
+                ctx.setLineDash([]);
+                ctx.beginPath();
+                ctx.moveTo(x1, y1);
+                ctx.lineTo(x2, y2);
+                ctx.stroke();
+                const angle = Math.atan2(y2 - y1, x2 - x1);
+                const arrowLen = 9;
+                ctx.fillStyle = color;
+                ctx.beginPath();
+                ctx.moveTo(x2, y2);
+                ctx.lineTo(
+                    x2 - arrowLen * Math.cos(angle - 0.45),
+                    y2 - arrowLen * Math.sin(angle - 0.45)
+                );
+                ctx.lineTo(
+                    x2 - arrowLen * Math.cos(angle + 0.45),
+                    y2 - arrowLen * Math.sin(angle + 0.45)
+                );
+                ctx.closePath();
+                ctx.fill();
+            }
+
+            function drawProbabilityNode(ctx, cx, cy, r, color, label, probText) {
+                const alpha = 0.92;
+                const baseColor = color === '#e0556a' ?
+                    'rgba(224,85,106,' + alpha + ')' :
+                    'rgba(59,130,246,' + alpha + ')';
+                ctx.fillStyle = baseColor;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.28)';
+                ctx.lineWidth = 1.6;
+                ctx.stroke();
+                if (label) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, cx, cy);
+                }
+                if (probText) {
+                    ctx.fillStyle = '#1f2937';
+                    ctx.font = 'bold 13px "Microsoft YaHei", Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(probText, cx, cy - r - 5);
+                }
+            }
+
+            function drawSmallNode(ctx, cx, cy, r, color, label, probText) {
+                const alpha = 0.9;
+                const baseColor = color === '#e0556a' ?
+                    'rgba(224,85,106,' + alpha + ')' :
+                    'rgba(59,130,246,' + alpha + ')';
+                ctx.fillStyle = baseColor;
+                ctx.beginPath();
+                ctx.arc(cx, cy, r, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(0,0,0,0.25)';
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+                if (label) {
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = 'bold 12px "Microsoft YaHei", Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'middle';
+                    ctx.fillText(label, cx, cy);
+                }
+                if (probText) {
+                    ctx.fillStyle = '#374151';
+                    ctx.font = 'bold 11px "Microsoft YaHei", Arial, sans-serif';
+                    ctx.textAlign = 'center';
+                    ctx.textBaseline = 'bottom';
+                    ctx.fillText(probText, cx, cy - r - 3);
+                }
+            }
+
+            function drawRoundedRect(ctx, x, y, w, h, r) {
+                ctx.beginPath();
+                ctx.moveTo(x + r, y);
+                ctx.lineTo(x + w - r, y);
+                ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+                ctx.lineTo(x + w, y + h - r);
+                ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+                ctx.lineTo(x + r, y + h);
+                ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+                ctx.lineTo(x, y + r);
+                ctx.quadraticCurveTo(x, y, x + r, y);
+                ctx.closePath();
+            }
+
+            // ============ 有放回面板 ============
+            function drawWithReplacement(scale) {
+                ctxWR.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+                setupTransform(ctxWR, scale);
+                ctxWR.fillStyle = '#ffffff';
+                ctxWR.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+                const cx = LOGICAL_W / 2;
+                const nodeR = 18;
+
+                // --- 初始球罐 ---
+                const jarY = 40;
+                const jarH = 68;
+                const jarW = 220;
+                const jarX = cx - jarW / 2;
+                ctxWR.fillStyle = '#fafbfc';
+                ctxWR.strokeStyle = '#c5cdd5';
+                ctxWR.lineWidth = 2;
+                drawRoundedRect(ctxWR, jarX, jarY, jarW, jarH, 12);
+                ctxWR.fill();
+                ctxWR.stroke();
+                ctxWR.fillStyle = '#6b7280';
+                ctxWR.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                ctxWR.textAlign = 'center';
+                ctxWR.textBaseline = 'bottom';
+                ctxWR.fillText('初始罐中：3红·2蓝', cx, jarY - 10);
+                drawBallSet(ctxWR, cx, jarY + jarH / 2 + 4, totalRed, totalBlue, 15, 30);
+
+                // --- 第一次抽取 ---
+                const labelY1 = jarY + jarH + 36;
+                ctxWR.fillStyle = '#374151';
+                ctxWR.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                ctxWR.textAlign = 'center';
+                ctxWR.textBaseline = 'bottom';
+                ctxWR.fillText('第一次抽取', cx, labelY1);
+
+                const nodeY1 = labelY1 + 34;
+                const leftX1 = cx - 90;
+                const rightX1 = cx + 90;
+                const jarBottom = jarY + jarH;
+
+                // 连线：罐底到两个节点
+                drawArrowLine(ctxWR, cx - 30, jarBottom + 6, leftX1, nodeY1 - nodeR, '#94a3b8', 1.7);
+                drawArrowLine(ctxWR, cx + 30, jarBottom + 6, rightX1, nodeY1 - nodeR, '#94a3b8', 1.7);
+
+                drawProbabilityNode(ctxWR, leftX1, nodeY1, nodeR, '#e0556a', '红', '3/5');
+                drawProbabilityNode(ctxWR, rightX1, nodeY1, nodeR, '#3b82f6', '蓝', '2/5');
+
+                // --- 放回后球罐 ---
+                const jar2Y = nodeY1 + nodeR + 32;
+                const jar2H = 50;
+                const jar2W = 180;
+                const jar2X = cx - jar2W / 2;
+                ctxWR.fillStyle = '#fafbfc';
+                ctxWR.strokeStyle = '#b0b8c2';
+                ctxWR.lineWidth = 1.6;
+                ctxWR.setLineDash([4, 4]);
+                drawRoundedRect(ctxWR, jar2X, jar2Y, jar2W, jar2H, 10);
+                ctxWR.fill();
+                ctxWR.stroke();
+                ctxWR.setLineDash([]);
+                ctxWR.fillStyle = '#6b7280';
+                ctxWR.font = '12px "Microsoft YaHei", Arial, sans-serif';
+                ctxWR.textAlign = 'center';
+                ctxWR.textBaseline = 'bottom';
+                ctxWR.fillText('放回后恢复：3红·2蓝', cx, jar2Y - 6);
+                drawBallSet(ctxWR, cx, jar2Y + jar2H / 2 + 2, totalRed, totalBlue, 12, 24);
+
+                // 从两个节点到放回罐
+                drawArrowLine(ctxWR, leftX1, nodeY1 + nodeR, cx - 30, jar2Y, '#94a3b8', 1.4);
+                drawArrowLine(ctxWR, rightX1, nodeY1 + nodeR, cx + 30, jar2Y, '#94a3b8', 1.4);
+
+                // --- 第二次抽取 ---
+                const labelY2 = jar2Y + jar2H + 34;
+                ctxWR.fillStyle = '#374151';
+                ctxWR.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                ctxWR.textAlign = 'center';
+                ctxWR.textBaseline = 'bottom';
+                ctxWR.fillText('第二次抽取（概率不变）', cx, labelY2);
+
+                const nodeY2 = labelY2 + 36;
+                const subR = nodeR - 3;
+                const offsets = [-24, 24];
+
+                // 从放回罐到第二层
+                const jar2Bottom = jar2Y + jar2H;
+                drawArrowLine(ctxWR, cx - 25, jar2Bottom + 4, cx - 42, nodeY2 - subR, '#a0aab4', 1.4);
+                drawArrowLine(ctxWR, cx + 25, jar2Bottom + 4, cx + 42, nodeY2 - subR, '#a0aab4', 1.4);
+
+                // 左侧两个节点（红分支）
+                const lx1 = leftX1 - 32;
+                const lx2 = leftX1 + 32;
+                drawArrowLine(ctxWR, leftX1, nodeY1 + nodeR, lx1, nodeY2 - subR, '#c5cdd5', 1.1);
+                drawArrowLine(ctxWR, leftX1, nodeY1 + nodeR, lx2, nodeY2 - subR, '#c5cdd5', 1.1);
+                drawSmallNode(ctxWR, lx1, nodeY2, subR, '#e0556a', '红', '3/5');
+                drawSmallNode(ctxWR, lx2, nodeY2, subR, '#3b82f6', '蓝', '2/5');
+
+                // 右侧两个节点（蓝分支）
+                const rx1 = rightX1 - 32;
+                const rx2 = rightX1 + 32;
+                drawArrowLine(ctxWR, rightX1, nodeY1 + nodeR, rx1, nodeY2 - subR, '#c5cdd5', 1.1);
+                drawArrowLine(ctxWR, rightX1, nodeY1 + nodeR, rx2, nodeY2 - subR, '#c5cdd5', 1.1);
+                drawSmallNode(ctxWR, rx1, nodeY2, subR, '#e0556a', '红', '3/5');
+                drawSmallNode(ctxWR, rx2, nodeY2, subR, '#3b82f6', '蓝', '2/5');
+
+                // --- 最终概率 ---
+                const finalY = nodeY2 + subR + 22;
+                ctxWR.fillStyle = '#1e3a8a';
+                ctxWR.font = 'bold 12px "Microsoft YaHei", Arial, sans-serif';
+                ctxWR.textAlign = 'center';
+                ctxWR.textBaseline = 'top';
+                const finalProbs = [
+                    { x: lx1, text: '红→红\n9/25' },
+                    { x: lx2, text: '红→蓝\n6/25' },
+                    { x: rx1, text: '蓝→红\n6/25' },
+                    { x: rx2, text: '蓝→蓝\n4/25' },
+                ];
+                finalProbs.forEach(fp => {
+                    const lines = fp.text.split('\n');
+                    ctxWR.fillText(lines[0], fp.x, finalY);
+                    ctxWR.fillText(lines[1], fp.x, finalY + 16);
+                });
+
+                const bottomY = finalY + 42;
+                ctxWR.fillStyle = '#6b7280';
+                ctxWR.font = 'italic 13px "Microsoft YaHei", Arial, sans-serif';
+                ctxWR.fillText('条件概率始终 = 无条件概率（独立）', cx, bottomY);
+            }
+
+            // ============ 无放回面板 ============
+            function drawWithoutReplacement(scale) {
+                ctxNR.clearRect(0, 0, LOGICAL_W, LOGICAL_H);
+                setupTransform(ctxNR, scale);
+                ctxNR.fillStyle = '#ffffff';
+                ctxNR.fillRect(0, 0, LOGICAL_W, LOGICAL_H);
+
+                const cx = LOGICAL_W / 2;
+                const nodeR = 18;
+
+                // --- 初始球罐 ---
+                const jarY = 40;
+                const jarH = 68;
+                const jarW = 220;
+                const jarX = cx - jarW / 2;
+                ctxNR.fillStyle = '#fafbfc';
+                ctxNR.strokeStyle = '#c5cdd5';
+                ctxNR.lineWidth = 2;
+                drawRoundedRect(ctxNR, jarX, jarY, jarW, jarH, 12);
+                ctxNR.fill();
+                ctxNR.stroke();
+                ctxNR.fillStyle = '#6b7280';
+                ctxNR.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                ctxNR.textAlign = 'center';
+                ctxNR.textBaseline = 'bottom';
+                ctxNR.fillText('初始罐中：3红·2蓝', cx, jarY - 10);
+                drawBallSet(ctxNR, cx, jarY + jarH / 2 + 4, totalRed, totalBlue, 15, 30);
+
+                // --- 第一次抽取 ---
+                const labelY1 = jarY + jarH + 36;
+                ctxNR.fillStyle = '#374151';
+                ctxNR.font = 'bold 14px "Microsoft YaHei", Arial, sans-serif';
+                ctxNR.textAlign = 'center';
+                ctxNR.textBaseline = 'bottom';
+                ctxNR.fillText('第一次抽取', cx, labelY1);
+
+                const nodeY1 = labelY1 + 34;
+                const leftX1 = cx - 90;
+                const rightX1 = cx + 90;
+                const jarBottom = jarY + jarH;
+
+                drawArrowLine(ctxNR, cx - 30, jarBottom + 6, leftX1, nodeY1 - nodeR, '#94a3b8', 1.7);
+                drawArrowLine(ctxNR, cx + 30, jarBottom + 6, rightX1, nodeY1 - nodeR, '#94a3b8', 1.7);
+                drawProbabilityNode(ctxNR, leftX1, nodeY1, nodeR, '#e0556a', '红', '3/5');
+                drawProbabilityNode(ctxNR, rightX1, nodeY1, nodeR, '#3b82f6', '蓝', '2/5');
+
+                // --- 两个分支球罐 ---
+                const jar2Y = nodeY1 + nodeR + 28;
+                const jar2H = 52;
+                const jar2W = 150;
+                const leftJarX = leftX1 - jar2W / 2;
+                const rightJarX = rightX1 - jar2W / 2;
+
+                // 红分支罐（2红2蓝）
+                ctxNR.fillStyle = '#fef9f4';
+                ctxNR.strokeStyle = '#d4a88c';
+                ctxNR.lineWidth = 1.8;
+                ctxNR.setLineDash([]);
+                drawRoundedRect(ctxNR, leftJarX, jar2Y, jar2W, jar2H, 10);
+                ctxNR.fill();
+                ctxNR.stroke();
+                ctxNR.fillStyle = '#92400e';
+                ctxNR.font = 'bold 12px "Microsoft YaHei", Arial, sans-serif';
+                ctxNR.textAlign = 'center';
+                ctxNR.textBaseline = 'bottom';
+                ctxNR.fillText('红分支：2红·2蓝', leftX1, jar2Y - 6);
+                drawBallSet(ctxNR, leftX1, jar2Y + jar2H / 2 + 2, 2, 2, 11, 22);
+
+                // 蓝分支罐（3红1蓝）
+                ctxNR.fillStyle = '#f8fafc';
+                ctxNR.strokeStyle = '#a0b8d0';
+                ctxNR.lineWidth = 1.8;
+                ctxNR.setLineDash([]);
+                drawRoundedRect(ctxNR, rightJarX, jar2Y, jar2W, jar2H, 10);
+                ctxNR.fill();
+                ctxNR.stroke();
+                ctxNR.fillStyle = '#1e3a8a';
+                ctxNR.font = 'bold 12px "Microsoft YaHei", Arial, sans-serif';
+                ctxNR.textAlign = 'center';
+                ctxNR.textBaseline = 'bottom';
+                ctxNR.fillText('蓝分支：3红·1蓝', rightX1, jar2Y - 6);
+                drawBallSet(ctxNR, rightX1, jar2Y + jar2H / 2 + 2, 3, 1, 11, 22);
+
+                // 连线从节点到各自罐子
+                drawArrowLine(ctxNR, leftX1, nodeY1 + nodeR, leftX1, jar2Y, '#c5a080', 1.5);
+                drawArrowLine(ctxNR, rightX1, nodeY1 + nodeR, rightX1, jar2Y, '#94a3b8', 1.5);
+
+                // --- 第二次抽取 ---
+                const labelY2 = jar2Y + jar2H + 32;
+                ctxNR.fillStyle = '#374151';
+                ctxNR.font = 'bold 13px "Microsoft YaHei", Arial, sans-serif';
+                ctxNR.textAlign = 'center';
+                ctxNR.textBaseline = 'bottom';
+                ctxNR.fillText('第二次抽取（概率变化）', cx, labelY2);
+
+                const nodeY2 = labelY2 + 34;
+                const subR = nodeR - 3;
+                const jar2Bottom = jar2Y + jar2H;
+
+                // 红分支下的第二层
+                const lx1 = leftX1 - 30;
+                const lx2 = leftX1 + 30;
+                drawArrowLine(ctxNR, leftX1 - 5, jar2Bottom + 4, lx1, nodeY2 - subR, '#c5a080', 1.3);
+                drawArrowLine(ctxNR, leftX1 + 5, jar2Bottom + 4, lx2, nodeY2 - subR, '#c5a080', 1.3);
+                drawSmallNode(ctxNR, lx1, nodeY2, subR, '#e0556a', '红', '2/4');
+                drawSmallNode(ctxNR, lx2, nodeY2, subR, '#3b82f6', '蓝', '2/4');
+
+                // 蓝分支下的第二层
+                const rx1 = rightX1 - 30;
+                const rx2 = rightX1 + 30;
+                drawArrowLine(ctxNR, rightX1 - 5, jar2Bottom + 4, rx1, nodeY2 - subR, '#94a3b8', 1.3);
+                drawArrowLine(ctxNR, rightX1 + 5, jar2Bottom + 4, rx2, nodeY2 - subR, '#94a3b8', 1.3);
+                drawSmallNode(ctxNR, rx1, nodeY2, subR, '#e0556a', '红', '3/4');
+                drawSmallNode(ctxNR, rx2, nodeY2, subR, '#3b82f6', '蓝', '1/4');
+
+                // --- 最终概率 ---
+                const finalY = nodeY2 + subR + 20;
+                ctxNR.fillStyle = '#7c2d12';
+                ctxNR.font = 'bold 12px "Microsoft YaHei", Arial, sans-serif';
+                ctxNR.textAlign = 'center';
+                ctxNR.textBaseline = 'top';
+                const finalProbsNR = [
+                    { x: lx1, text: '红→红\n6/20' },
+                    { x: lx2, text: '红→蓝\n6/20' },
+                    { x: rx1, text: '蓝→红\n6/20' },
+                    { x: rx2, text: '蓝→蓝\n2/20' },
+                ];
+                finalProbsNR.forEach(fp => {
+                    const lines = fp.text.split('\n');
+                    ctxNR.fillText(lines[0], fp.x, finalY);
+                    ctxNR.fillText(lines[1], fp.x, finalY + 16);
+                });
+
+                const bottomY = finalY + 40;
+                ctxNR.fillStyle = '#6b7280';
+                ctxNR.font = 'italic 13px "Microsoft YaHei", Arial, sans-serif';
+                ctxNR.fillText('条件概率 ≠ 无条件概率（不独立）', cx, bottomY);
+            }
+
+            function updateAll() {
+                const scaleWR = resizeCanvas(canvasWR, wrapWR);
+                const scaleNR = resizeCanvas(canvasNR, wrapNR);
+                drawWithReplacement(scaleWR);
+                drawWithoutReplacement(scaleNR);
+            }
+
+            let resizeTimer;
+            window.addEventListener('resize', () => {
+                clearTimeout(resizeTimer);
+                resizeTimer = setTimeout(updateAll, 120);
+            });
+
+            updateAll();
+        })();
+    </script>
+</body>
+</html>
