@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>二维均匀分布到边缘分布 · 动态演示</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#111827;--muted:#64748b;--line:#cbd5e1;--blue:#3b82f6;--green:#16a34a;--orange:#f59e0b;--red:#ef4444;--purple:#7c3aed;--cyan:#0891b2;--shadow:0 18px 45px rgba(15,23,42,.08)}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Microsoft YaHei","SimHei",Arial,sans-serif;color:var(--ink)}.header{height:108px;background:linear-gradient(105deg,#4338ca 0%,#5b21b6 48%,#b000e8 100%);color:#fff;padding:24px 28px}.header h1{margin:0;font-size:30px;font-weight:800}.header p{margin:8px 0 0;font-size:15px;font-weight:600;opacity:.92}.app{display:grid;grid-template-columns:260px 1fr;gap:18px;padding:18px 14px 28px}.sidebar,.workspace{background:rgba(255,255,255,.94);border-radius:16px;box-shadow:var(--shadow)}.sidebar{padding:16px}.sidebar h2{font-size:18px;margin:2px 0 12px;padding-left:12px;border-left:5px solid #4f46e5}.step{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;margin:8px 0;padding:10px;display:flex;gap:10px;align-items:flex-start;text-align:left;cursor:pointer}.step b{font-size:15px}.step small{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.25}.step:hover{border-color:#818cf8;background:#f8faff}.step.active{border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}.dot{width:11px;height:11px;border-radius:50%;margin-top:4px;flex:none}.legend{margin-top:14px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:13px;line-height:1.7}.workspace{padding:16px}.stage{height:565px;border:1px solid var(--line);border-radius:14px;background:#fff;position:relative;overflow:hidden}.controls{position:absolute;right:18px;top:14px;z-index:5;display:flex;gap:8px}.ctrl{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;color:#334155;font:600 13px "Microsoft YaHei";cursor:pointer}svg{width:100%;height:100%;display:block}.caption{margin-top:14px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;padding:8px}.formula{font-family:Cambria,"Times New Roman",serif;background:#f1f5f9;border-radius:6px;padding:3px 8px}.svg-title{font:800 24px "Microsoft YaHei","SimHei";fill:#1f2937}.svg-sub{font:15px "Microsoft YaHei","SimHei";fill:#64748b}.label{font:600 15px "Microsoft YaHei","SimHei";fill:#334155}.small{font:13px "Microsoft YaHei","SimHei";fill:#64748b}.math{font:20px Cambria,"Times New Roman",serif;fill:#1f2937}.axis{stroke:#334155;stroke-width:2}.grid{stroke:#e2e8f0;stroke-width:1}.panel{fill:#fff;stroke:#d6dee9;stroke-width:1}@media(max-width:900px){.app{grid-template-columns:1fr}.stage{height:500px}.sidebar{order:2}}
+</style>
+</head>
+<body>
+<header class="header"><h1>二维均匀分布到边缘分布 · 动态演示</h1><p>从矩形支撑区域的切片积分得到边缘密度</p></header>
+<div class="app">
+  <aside class="sidebar">
+    <h2>演示步骤</h2>
+    <div id="steps"></div>
+    <div class="legend"><b>图例</b><br>蓝色矩形表示联合密度支撑区域。<br>橙色竖切片用于求 f_X(x)。<br>青色横切片用于求 f_Y(y)。</div>
+  </aside>
+  <main class="workspace">
+    <div class="stage">
+      <div class="controls"><button class="ctrl" id="play">暂停</button><button class="ctrl" id="reset">重播</button></div>
+      <svg id="svg" viewBox="0 0 1000 560"></svg>
+    </div>
+    <div class="caption"><b>当前演示：</b><span id="cap"></span></div>
+  </main>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg';
+const svg=document.getElementById('svg'), cap=document.getElementById('cap'), stepsEl=document.getElementById('steps');
+const playBtn=document.getElementById('play'), resetBtn=document.getElementById('reset');
+const C={blue:'#3b82f6',green:'#16a34a',orange:'#f59e0b',red:'#ef4444',purple:'#7c3aed',cyan:'#0891b2'};
+let start=performance.now(), paused=false, pauseAt=0, selected=0;
+function E(n,a={},kids=[]){const e=document.createElementNS(NS,n);for(const[k,v]of Object.entries(a)){if(v!==null&&v!==undefined)e.setAttribute(k,v)}for(const c of kids)e.append(typeof c==='string'?document.createTextNode(c):c);return e}
+function T(x,y,s,cls='label',fill){return E('text',{x,y,class:cls,fill},[s])}
+function clear(){svg.replaceChildren()}
+function P(x,y,w,h){return E('rect',{x,y,width:w,height:h,rx:10,class:'panel'})}
+function F(lines,x,y,colors=[]){lines.forEach((l,i)=>svg.append(T(x,y+i*32,l,'math',colors[i]||'#1f2937')))}
+function title(a,b){svg.append(T(24,34,a,'svg-title'));svg.append(T(26,62,b,'svg-sub'))}
+function M(r,xmin,xmax,ymin,ymax){return(x,y)=>[r.x+(x-xmin)/(xmax-xmin)*r.w,r.y+r.h-(y-ymin)/(ymax-ymin)*r.h]}
+function axes(r,m,labels=[],xy=['x','y']){const g=E('g');const [x0,y0]=m(0,0);g.append(E('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:'none',stroke:'#334155','stroke-width':2}));g.append(E('line',{x1:r.x,y1:y0,x2:r.x+r.w+16,y2:y0,class:'axis'}));g.append(E('line',{x1:x0,y1:r.y+r.h,x2:x0,y2:r.y-16,class:'axis'}));g.append(E('polygon',{points:(r.x+r.w+16)+','+y0+' '+(r.x+r.w+5)+','+(y0-5)+' '+(r.x+r.w+5)+','+(y0+5),fill:'#334155'}));g.append(E('polygon',{points:x0+','+(r.y-16)+' '+(x0-5)+','+(r.y-5)+' '+(x0+5)+','+(r.y-5),fill:'#334155'}));g.append(T(r.x+r.w+22,y0+5,xy[0],'small'));g.append(T(x0-9,r.y-27,xy[1],'small'));labels.forEach(([v,l])=>{const[p,py]=m(v,0);g.append(E('line',{x1:p,y1:py-6,x2:p,y2:py+6,stroke:'#334155','stroke-width':2}));g.append(T(p-8,py+22,l,'small'))});return g}
+function panelText(x,y,w,h,lines,colors=[]){svg.append(P(x,y,w,h));F(lines,x+17,y+38,colors)}
+function makeSteps(steps){steps.forEach((s,i)=>{const b=document.createElement('button');b.className='step';b.innerHTML='<span class="dot" style="background:'+s[2]+';box-shadow:0 0 0 4px '+s[2]+'22"></span><span><b>'+s[0]+'</b><small>'+s[1]+'</small></span>';b.onclick=()=>{selected=i;start=performance.now();pauseAt=0;paused=false;playBtn.textContent='暂停';document.querySelectorAll('.step').forEach((x,j)=>x.classList.toggle('active',j===i));renderFrame()};stepsEl.appendChild(b)});document.querySelector('.step').classList.add('active')}
+function renderFrame(){let t=paused?pauseAt:performance.now()-start;render((t%duration)/duration)}
+function loop(){renderFrame();requestAnimationFrame(loop)}
+playBtn.onclick=()=>{if(paused){start=performance.now()-pauseAt;paused=false;playBtn.textContent='暂停'}else{pauseAt=performance.now()-start;paused=true;playBtn.textContent='继续'}};
+resetBtn.onclick=()=>{start=performance.now();pauseAt=0;paused=false;playBtn.textContent='暂停';renderFrame()};
+const duration=13000;
+const steps=[
+  ['联合均匀密度','先写出二维均匀分布的联合密度和支撑区域',C.blue],
+  ['从原始公式求 f_X','从 f_X(x)=∫_{−∞}^{+∞}f(x,y)dy 出发',C.orange],
+  ['化简 f_X(x)','由支撑区域推出 y 的有效范围，再计算积分',C.green],
+  ['从原始公式求 f_Y','从 f_Y(y)=∫_{−∞}^{+∞}f(x,y)dx 出发',C.cyan],
+  ['化简 f_Y(y)','由支撑区域推出 x 的有效范围，再计算积分',C.purple],
+  ['边缘分布对照','把联合密度投影到两个坐标轴上',C.green]
+];
+makeSteps(steps);
+function drawBase(){title('二维均匀分布到边缘分布 · 动态演示','从边缘密度的原始公式出发，逐步化简积分范围');const r={x:82,y:120,w:420,h:330},m=M(r,-.25,2.35,-.2,1.35);svg.append(E('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:'#fff',stroke:'#e2e8f0'}));const [x0,y0]=m(0,0),[x2,y1]=m(2,1);svg.append(E('rect',{x:x0,y:y1,width:x2-x0,height:y0-y1,fill:'#dbeafe',stroke:C.blue,'stroke-width':3,opacity:.78}));svg.append(axes(r,m,[[0,'0'],[1,'1'],[2,'2']],['x','y']));svg.append(T(142,98,'支撑区域 D：0≤x≤2，0≤y≤1，区域内 f(x,y)=1/2','small'));return {r,m}}
+function drawMarginalAxes(){const rx={x:82,y:478,w:420,h:54},mx=M(rx,-.25,2.35,0,.7);svg.append(E('line',{x1:rx.x,y1:mx(0,0)[1],x2:rx.x+rx.w,y2:mx(0,0)[1],class:'axis'}));svg.append(E('rect',{x:mx(0,0)[0],y:mx(0,.5)[1],width:mx(2,0)[0]-mx(0,0)[0],height:mx(0,0)[1]-mx(0,.5)[1],fill:'#ffedd5',stroke:C.orange,'stroke-width':2,opacity:.9}));svg.append(T(214,468,'f_X(x)=1/2，0≤x≤2','small',C.orange));const ry={x:530,y:120,w:54,h:330},my=M(ry,0,.8,-.2,1.35);svg.append(E('line',{x1:my(0,0)[0],y1:ry.y,x2:my(0,0)[0],y2:ry.y+ry.h,class:'axis'}));svg.append(E('rect',{x:my(0,1)[0],y:my(0,1)[1],width:my(1,0)[0]-my(0,0)[0],height:my(0,0)[1]-my(0,1)[1],fill:'#cffafe',stroke:C.cyan,'stroke-width':2,opacity:.9}));svg.append(T(522,98,'f_Y(y)=1，0≤y≤1','small',C.cyan))}
+function render(p){clear();const {r,m}=drawBase();if(selected===0){svg.append(T(620,130,'步骤 1：写出联合密度','svg-title',C.blue));panelText(602,205,380,190,['f(x,y)=1/2,  (x,y)∈D','D={(x,y)|0≤x≤2, 0≤y≤1}','f(x,y)=0,  (x,y)∉D','∫∫_D 1/2 dxdy=1'],['#1f2937','#1f2937','#1f2937',C.green]);cap.innerHTML='<span class="formula">先明确密度非零的区域 D</span>'}else if(selected===1){const x=-.2+2.4*p,[px]=m(x,0);svg.append(E('line',{x1:px,y1:r.y,x2:px,y2:r.y+r.h,stroke:C.orange,'stroke-width':5,'stroke-dasharray':'8 7','stroke-linecap':'round'}));svg.append(T(620,130,'步骤 2：从原始公式求 f_X(x)','svg-title',C.orange));panelText(602,195,382,218,['f_X(x)=∫_{−∞}^{+∞} f(x,y)dy','先固定 x，再沿 y 方向累加','由于 f(x,y) 在 D 外为 0，','真正有效的 y 范围由 D 决定'],['#1f2937',C.orange,'#1f2937',C.green]);cap.innerHTML='<span class="formula">原始公式先写成 −∞ 到 +∞</span>'}else if(selected===2){const x=2*p,[px]=m(x,0);svg.append(E('line',{x1:px,y1:m(0,0)[1],x2:px,y2:m(0,1)[1],stroke:C.orange,'stroke-width':9,'stroke-linecap':'round'}));drawMarginalAxes();svg.append(T(620,130,'步骤 3：由支撑区域化简 f_X(x)','svg-title',C.green));panelText(602,188,386,240,['当 0≤x≤2 时：','f_X(x)=∫_{−∞}^{+∞} f(x,y)dy','      =∫₀¹ 1/2 dy','      =1/2','当 x<0 或 x>2 时：f_X(x)=0'],['#1f2937','#1f2937',C.orange,C.green,'#1f2937']);cap.innerHTML='<span class="formula">D 限定 0≤y≤1，所以 f_X(x)=∫₀¹ 1/2dy</span>'}else if(selected===3){const y=-.12+1.2*p,py=m(0,y)[1];svg.append(E('line',{x1:r.x,y1:py,x2:r.x+r.w,y2:py,stroke:C.cyan,'stroke-width':5,'stroke-dasharray':'8 7','stroke-linecap':'round'}));svg.append(T(620,130,'步骤 4：从原始公式求 f_Y(y)','svg-title',C.cyan));panelText(602,195,382,218,['f_Y(y)=∫_{−∞}^{+∞} f(x,y)dx','先固定 y，再沿 x 方向累加','由于 f(x,y) 在 D 外为 0，','真正有效的 x 范围由 D 决定'],['#1f2937',C.cyan,'#1f2937',C.green]);cap.innerHTML='<span class="formula">同样先从 −∞ 到 +∞ 的边缘公式出发</span>'}else if(selected===4){const y=p,py=m(0,y)[1];svg.append(E('line',{x1:m(0,y)[0],y1:py,x2:m(2,y)[0],y2:py,stroke:C.cyan,'stroke-width':9,'stroke-linecap':'round'}));drawMarginalAxes();svg.append(T(620,130,'步骤 5：由支撑区域化简 f_Y(y)','svg-title',C.purple));panelText(602,188,386,240,['当 0≤y≤1 时：','f_Y(y)=∫_{−∞}^{+∞} f(x,y)dx','      =∫₀² 1/2 dx','      =1','当 y<0 或 y>1 时：f_Y(y)=0'],['#1f2937','#1f2937',C.cyan,C.green,'#1f2937']);cap.innerHTML='<span class="formula">D 限定 0≤x≤2，所以 f_Y(y)=∫₀² 1/2dx</span>'}else{drawMarginalAxes();svg.append(T(620,130,'步骤 6：整理边缘分布','svg-title',C.green));panelText(602,204,382,192,['X~U(0,2)：f_X(x)=1/2, 0≤x≤2','Y~U(0,1)：f_Y(y)=1, 0≤y≤1','其他位置的边缘密度均为 0','边缘分布来自对联合密度的积分'],[C.orange,C.cyan,'#1f2937',C.green]);cap.innerHTML='<span class="formula">边缘分布是联合密度沿另一个变量积分得到的</span>'}}
+loop();
+
+</script>
+</body>
+</html>

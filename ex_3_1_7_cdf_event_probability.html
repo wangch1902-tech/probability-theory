@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>例3.1.7 分布函数与事件概率</title>
+<style>
+:root{--bg:#f3f6fb;--ink:#111827;--muted:#64748b;--line:#cbd5e1;--blue:#3b82f6;--green:#16a34a;--orange:#f59e0b;--red:#ef4444;--purple:#7c3aed;--cyan:#0891b2;--shadow:0 18px 45px rgba(15,23,42,.08)}*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:"Microsoft YaHei","SimHei",Arial,sans-serif;color:var(--ink)}.header{height:108px;background:linear-gradient(105deg,#4338ca 0%,#5b21b6 48%,#b000e8 100%);color:#fff;padding:24px 28px}.header h1{margin:0;font-size:30px;font-weight:800}.header p{margin:8px 0 0;font-size:15px;font-weight:600;opacity:.92}.app{display:grid;grid-template-columns:260px 1fr;gap:18px;padding:18px 14px 28px}.sidebar,.workspace{background:rgba(255,255,255,.94);border-radius:16px;box-shadow:var(--shadow)}.sidebar{padding:16px}.sidebar h2{font-size:18px;margin:2px 0 12px;padding-left:12px;border-left:5px solid #4f46e5}.step{width:100%;border:1px solid var(--line);background:#fff;border-radius:10px;margin:8px 0;padding:10px;display:flex;gap:10px;align-items:flex-start;text-align:left;cursor:pointer}.step b{font-size:15px}.step small{display:block;margin-top:3px;color:var(--muted);font-size:12px;line-height:1.25}.step:hover{border-color:#818cf8;background:#f8faff}.step.active{border-color:#4f46e5;background:#eef2ff;box-shadow:0 0 0 3px rgba(79,70,229,.12)}.dot{width:11px;height:11px;border-radius:50%;margin-top:4px;flex:none}.legend{margin-top:14px;background:#f8fafc;border:1px solid var(--line);border-radius:10px;padding:12px;color:var(--muted);font-size:13px;line-height:1.7}.workspace{padding:16px}.stage{height:565px;border:1px solid var(--line);border-radius:14px;background:#fff;position:relative;overflow:hidden}.controls{position:absolute;right:18px;top:14px;z-index:5;display:flex;gap:8px}.ctrl{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 12px;color:#334155;font:600 13px "Microsoft YaHei";cursor:pointer}svg{width:100%;height:100%;display:block}.caption{margin-top:14px;min-height:42px;border:1px solid var(--line);border-radius:10px;background:#fff;display:flex;align-items:center;justify-content:center;gap:14px;font-size:15px;padding:8px}.formula{font-family:Cambria,"Times New Roman",serif;background:#f1f5f9;border-radius:6px;padding:3px 8px}.svg-title{font:800 24px "Microsoft YaHei","SimHei";fill:#1f2937}.svg-sub{font:15px "Microsoft YaHei","SimHei";fill:#64748b}.label{font:600 15px "Microsoft YaHei","SimHei";fill:#334155}.small{font:13px "Microsoft YaHei","SimHei";fill:#64748b}.math{font:20px Cambria,"Times New Roman",serif;fill:#1f2937}.axis{stroke:#334155;stroke-width:2}.grid{stroke:#e2e8f0;stroke-width:1}.panel{fill:#fff;stroke:#d6dee9;stroke-width:1}@media(max-width:900px){.app{grid-template-columns:1fr}.stage{height:500px}.sidebar{order:2}}
+
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>例3.1.7 · 分布函数与事件概率</h1>
+  <p>显示 F(x,y) 的三种分段情形，以及 P{Y≤X} 的积分区域</p>
+</header>
+<div class="app">
+  <aside class="sidebar">
+    <h2>解题步骤</h2>
+    <div id="steps"></div>
+    <div class="legend">
+      <b>图例</b><br>
+      蓝/橙/红区域表示分布函数不同情形。<br>
+      绿色区域表示事件概率积分区域。
+    </div>
+  </aside>
+  <main class="workspace">
+    <div class="stage">
+      <div class="controls">
+        <button class="ctrl" id="play">暂停</button>
+        <button class="ctrl" id="reset">重播</button>
+      </div>
+      <svg id="svg" viewBox="0 0 1000 560"></svg>
+    </div>
+    <div class="caption"><b>当前步骤：</b><span id="cap"></span></div>
+  </main>
+</div>
+<script>
+const NS='http://www.w3.org/2000/svg', svg=document.getElementById('svg'), cap=document.getElementById('cap');
+const stepsEl=document.getElementById('steps'), playBtn=document.getElementById('play'), resetBtn=document.getElementById('reset');
+const C={blue:'#3b82f6',green:'#16a34a',orange:'#f59e0b',red:'#ef4444',purple:'#7c3aed'};
+let selected=0,start=performance.now(),paused=false,pauseAt=0,duration=12000;
+const steps=[
+  ['确定常数 a','对非零密度支撑积分，y 上限为 +∞',C.purple],
+  ['情形一','0≤x≤2, y>0 的累积矩形',C.blue],
+  ['情形二','x>2, y>0 时覆盖全部 x 支撑',C.orange],
+  ['情形三','x<0 或 y≤0 时没有交集',C.red],
+  ['事件概率','P{Y≤X} 的三角形积分区域',C.green]
+];
+function E(n,a={},kids=[]){const e=document.createElementNS(NS,n);for(const[k,v]of Object.entries(a))e.setAttribute(k,v);for(const c of kids)e.append(typeof c==='string'?document.createTextNode(c):c);return e}
+function T(x,y,s,cls='label',fill){return E('text',{x,y,class:cls,fill:fill||null},[s])}
+function clear(){svg.replaceChildren()}
+function P(x,y,w,h){return E('rect',{x,y,width:w,height:h,rx:10,class:'panel'})}
+function F(lines,x,y,colors=[]){lines.forEach((l,i)=>svg.append(T(x,y+i*34,l,'math',colors[i])))}
+function M(r,xmin,xmax,ymin,ymax){return(x,y)=>[r.x+(x-xmin)/(xmax-xmin)*r.w,r.y+r.h-(y-ymin)/(ymax-ymin)*r.h]}
+function title(a,b){svg.append(T(24,34,a,'svg-title'));svg.append(T(26,62,b,'svg-sub'))}
+function axes(r,m){
+  const g=E('g'), [x0,y0]=m(0,0);
+  g.append(E('rect',{x:r.x,y:r.y,width:r.w,height:r.h,fill:'none',stroke:'#334155','stroke-width':2}));
+  g.append(E('line',{x1:r.x,y1:y0,x2:r.x+r.w+16,y2:y0,class:'axis'}));
+  g.append(E('line',{x1:x0,y1:r.y+r.h,x2:x0,y2:r.y-16,class:'axis'}));
+  g.append(E('polygon',{points:(r.x+r.w+16)+','+y0+' '+(r.x+r.w+5)+','+(y0-5)+' '+(r.x+r.w+5)+','+(y0+5),fill:'#334155'}));
+  g.append(E('polygon',{points:x0+','+(r.y-16)+' '+(x0-5)+','+(r.y-5)+' '+(x0+5)+','+(r.y-5),fill:'#334155'}));
+  g.append(T(r.x+r.w+22,y0+5,'x','small')); g.append(T(x0-7,r.y-28,'y','small'));
+  [[0,'0'],[2,'2']].forEach(([v,l])=>{const[p,py]=m(v,0);g.append(E('line',{x1:p,y1:py-6,x2:p,y2:py+6,stroke:'#334155','stroke-width':2}));g.append(T(p-4,py+22,l,'small'))});
+  return g;
+}
+function panelText(x,y,w,h,lines,colors=[]){svg.append(P(x,y,w,h));F(lines,x+17,y+38,colors)}
+function defs(){const d=E('defs'),lg=E('linearGradient',{id:'density17',x1:'0',y1:'1',x2:'0',y2:'0'});[['0%','#70b85a'],['43%','#dcebc9'],['100%','#fff3d1']].forEach(([o,c])=>lg.append(E('stop',{offset:o,'stop-color':c})));d.append(lg);svg.append(d)}
+function base(){
+  defs(); title('例3.1.7 · 分布函数与事件概率','先看 F(x,y)=P{X≤x,Y≤y}，再看 P{Y≤X} 的积分区域');
+  const r={x:78,y:112,w:430,h:390}, m=M(r,-.55,2.75,-.2,3);
+  const[a0,b0]=m(0,0),[a2,bt]=m(2,3);
+  svg.append(E('rect',{x:a0,y:bt,width:a2-a0,height:b0-bt,fill:'url(#density17)',opacity:.9}));
+  svg.append(T(132,96,'非零密度支撑：0≤x≤2，y>0','small'));
+  svg.append(axes(r,m));
+  return {r,m};
+}
+function render(){
+  clear(); const t=paused?pauseAt:performance.now()-start, p=(t%duration)/duration, {m}=base();
+  if(selected===0){
+    const yy=.35+2.45*p, [x1,y1]=m(0,yy), [x2,y2]=m(2,0);
+    svg.append(E('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:C.purple,opacity:.20,stroke:C.purple,'stroke-width':4}));
+    svg.append(T(555,130,'步骤 1：确定常数 a','svg-title',C.purple));
+    svg.append(T(555,172,'对整个非零密度支撑积分，概率总量等于 1','label'));
+    panelText(548,218,430,160,[
+      '1 = ∫₀² ∫₀^{+∞} a e⁻²ʸ dy dx',
+      '  = 2a · ∫₀^{+∞} e⁻²ʸ dy',
+      '  = a'
+    ],['#1f2937','#1f2937',C.green]);
+    cap.innerHTML='<span class="formula">∫₀²∫₀^{+∞} a e⁻²ʸ dy dx=1，所以 a=1</span>';
+  }else if(selected===1){
+    const xx=.2+1.6*p, yy=.25+2.05*p, [x1,y1]=m(0,yy), [x2,y2]=m(xx,0);
+    svg.append(E('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:C.blue,opacity:.28,stroke:C.blue,'stroke-width':4}));
+    svg.append(T(555,130,'情形 ①：0≤x≤2，y>0','svg-title',C.blue));
+    svg.append(T(555,172,'累积矩形与支撑区域相交为 [0,x]×[0,y]','label'));
+    panelText(548,218,430,160,[
+      'F(x,y)=∫_{−∞}^{x}∫_{−∞}^{y} f(u,v)dvdu',
+      '      =∫₀ˣ∫₀ʸ e⁻²ᵛ dv du',
+      '      = x/2 · (1−e⁻²ʸ)'
+    ]);
+    cap.innerHTML='<span class="formula">F(x,y)=x/2·(1−e⁻²ʸ)</span>';
+  }else if(selected===2){
+    const yy=.25+2.15*p, [x1,y1]=m(0,yy), [x2,y2]=m(2,0);
+    svg.append(E('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:C.orange,opacity:.35,stroke:C.orange,'stroke-width':5}));
+    svg.append(T(555,130,'情形 ②：x>2，y>0','svg-title',C.orange));
+    svg.append(T(555,172,'x 已超过支撑右端，右侧没有新的概率质量','label'));
+    panelText(548,218,430,160,[
+      'F(x,y)=∫_{−∞}^{x}∫_{−∞}^{y} f(u,v)dvdu',
+      '      =∫₀²∫₀ʸ e⁻²ᵛ dv du',
+      '      = 1−e⁻²ʸ'
+    ],['#1f2937','#1f2937',C.green]);
+    cap.innerHTML='<span class="formula">F(x,y)=1−e⁻²ʸ</span>';
+  }else if(selected===3){
+    if(p<.5){const xx=-.5+.25*p*2, yy=1.65, [x1,y1]=m(-.55,yy), [x2,y2]=m(xx,0); svg.append(E('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:C.red,opacity:.22}))}
+    else{const yy=-.18+.16*(p-.5)*2, [x1,y1]=m(0,yy), [x2,y2]=m(1.55,-.2); svg.append(E('rect',{x:x1,y:y1,width:x2-x1,height:y2-y1,fill:C.red,opacity:.22}))}
+    svg.append(T(555,130,'情形 ③：x<0 或 y≤0','svg-title',C.red));
+    svg.append(T(555,172,'累积区域与支撑区域没有交集','label'));
+    panelText(548,218,420,112,['F(x,y)=0'],[C.red]);
+    cap.innerHTML='<span class="formula">F(x,y)=0</span>';
+  }else{
+    let pts=[m(0,0).join(',')], xmax=2*p; for(let i=0;i<=80;i++){let x=xmax*i/80;pts.push(m(x,x).join(','))} pts.push(m(xmax,0).join(','));
+    svg.append(E('polygon',{points:pts.join(' '),fill:C.green,opacity:.36,stroke:C.green,'stroke-width':3}));
+    svg.append(E('line',{x1:m(0,0)[0],y1:m(0,0)[1],x2:m(2,2)[0],y2:m(2,2)[1],stroke:C.purple,'stroke-width':4}));
+    svg.append(T(m(1.25,1.25)[0]+14,m(1.25,1.25)[1],'y=x','math',C.purple));
+    svg.append(T(555,130,'事件概率：P{Y≤X}','svg-title',C.green));
+    svg.append(T(555,172,'在支撑区域内取直线 y=x 下方','label'));
+    panelText(548,218,420,132,['P{Y≤X}=∫₀²∫₀ˣ e⁻²ʸ dy dx','= (3+e⁻⁴)/4'],['#1f2937',C.green]);
+    cap.innerHTML='<span class="formula">P{Y≤X}=(3+e⁻⁴)/4</span>';
+  }
+}
+steps.forEach((s,i)=>{const b=document.createElement('button');b.className='step';b.innerHTML='<span class="dot" style="background:'+s[2]+';box-shadow:0 0 0 4px '+s[2]+'22"></span><span><b>'+s[0]+'</b><small>'+s[1]+'</small></span>';b.onclick=()=>{selected=i;start=performance.now();pauseAt=0;paused=false;playBtn.textContent='暂停';document.querySelectorAll('.step').forEach((x,j)=>x.classList.toggle('active',j===i));render()};stepsEl.appendChild(b)});
+document.querySelector('.step').classList.add('active');
+function loop(){render();requestAnimationFrame(loop)}
+playBtn.onclick=()=>{if(paused){start=performance.now()-pauseAt;paused=false;playBtn.textContent='暂停'}else{pauseAt=performance.now()-start;paused=true;playBtn.textContent='继续'}};
+resetBtn.onclick=()=>{start=performance.now();pauseAt=0;paused=false;playBtn.textContent='暂停';render()};
+loop();
+</script>
+</body>
+</html>
